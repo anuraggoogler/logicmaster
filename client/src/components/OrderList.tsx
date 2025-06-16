@@ -12,6 +12,8 @@ export default function OrderList() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  console.log('OrderList - isAddOrderModalOpen:', isAddOrderModalOpen);
+
   const { data: orders, isLoading } = useQuery({
     queryKey: ['/api/orders'],
   });
@@ -86,7 +88,10 @@ export default function OrderList() {
             <p className="text-gray-600">All confirmed customer loads</p>
           </div>
           <Button 
-            onClick={() => setIsAddOrderModalOpen(true)}
+            onClick={() => {
+              console.log('New Order button clicked');
+              setIsAddOrderModalOpen(true);
+            }}
             className="bg-primary hover:bg-blue-700 text-white"
           >
             <Plus className="w-4 h-4 mr-2" />

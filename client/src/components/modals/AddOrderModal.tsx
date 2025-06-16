@@ -20,6 +20,8 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  console.log('AddOrderModal - open:', open);
+
   const { data: customers } = useQuery({
     queryKey: ['/api/customers'],
   });
