@@ -1,0 +1,103 @@
+# EverFlown Logistics - Freight Brokerage Platform
+
+## Overview
+
+EverFlown Logistics is a comprehensive freight brokerage operations platform built with React, Express.js, and PostgreSQL. The application provides complete management capabilities for freight operations including lead management, customer relationships, carrier networks, order processing, dispatch operations, and financial tracking.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **UI Library**: Shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom design system
+- **State Management**: TanStack Query for server state management
+- **Routing**: Wouter for client-side routing
+- **Build Tool**: Vite for development and production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **API**: RESTful API design with session-based authentication
+- **Middleware**: Custom logging, error handling, and authentication middleware
+
+### Data Storage Solutions
+- **Database**: PostgreSQL with Neon serverless connection
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Schema**: Comprehensive schema covering all business entities
+- **Migrations**: Drizzle Kit for schema management
+
+## Key Components
+
+### Authentication and Authorization
+- **Provider**: Replit Auth integration using OpenID Connect
+- **Session Management**: PostgreSQL-backed session storage with connect-pg-simple
+- **User Management**: Role-based access control with broker roles
+
+### Business Logic Modules
+1. **Lead Management**: Capture and qualify potential customers
+2. **Customer Management**: Maintain customer relationships and contracts
+3. **Carrier Network**: Manage carrier partnerships and qualifications
+4. **Order Processing**: Handle freight orders from quote to delivery
+5. **Dispatch Operations**: Assign loads to carriers and track progress
+6. **Invoice Management**: Generate and track customer and carrier invoices
+7. **Follow-up System**: Task management for ongoing customer communication
+
+### UI Components
+- **Dashboard**: Real-time statistics and key performance indicators
+- **Data Tables**: Sortable, filterable lists for all business entities
+- **Modal Forms**: Add/edit forms for data entry
+- **Status Tracking**: Visual indicators for order and dispatch status
+
+## Data Flow
+
+1. **Lead Capture**: Prospects enter the system through the leads module
+2. **Customer Conversion**: Qualified leads become active customers
+3. **Order Creation**: Customers place freight orders with origin/destination details
+4. **Carrier Assignment**: Orders are matched with available carriers
+5. **Dispatch Management**: Loads are assigned and tracked through delivery
+6. **Invoice Generation**: Billing is created for both customers and carriers
+7. **Follow-up Tasks**: Ongoing relationship management and communication
+
+## External Dependencies
+
+### Production Dependencies
+- **@neondatabase/serverless**: PostgreSQL database connectivity
+- **drizzle-orm**: Type-safe database ORM
+- **@radix-ui/***: Headless UI component primitives
+- **@tanstack/react-query**: Server state management
+- **express**: Web application framework
+- **passport**: Authentication middleware
+- **connect-pg-simple**: PostgreSQL session store
+
+### Development Dependencies
+- **vite**: Build tool and development server
+- **typescript**: Type checking and compilation
+- **tsx**: TypeScript execution for Node.js
+- **esbuild**: Production bundling for server code
+
+## Deployment Strategy
+
+### Development Environment
+- **Runtime**: Replit environment with Node.js 20
+- **Database**: PostgreSQL 16 module
+- **Hot Reload**: Vite development server with HMR
+- **Process Management**: Single process handling both client and server
+
+### Production Build
+- **Client**: Vite builds React app to static files
+- **Server**: esbuild bundles Express server with external dependencies
+- **Deployment**: Replit autoscale deployment target
+- **Port Configuration**: Server runs on port 5000, proxied to port 80
+
+### Environment Configuration
+- **DATABASE_URL**: PostgreSQL connection string
+- **SESSION_SECRET**: Session encryption key
+- **REPL_ID**: Replit environment identifier
+- **ISSUER_URL**: OpenID Connect issuer for authentication
+
+## Changelog
+- June 16, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.

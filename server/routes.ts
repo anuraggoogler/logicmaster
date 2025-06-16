@@ -1,0 +1,427 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import {
+  insertLeadSchema,
+  insertCustomerSchema,
+  insertCarrierSchema,
+  insertOrderSchema,
+  insertDispatchSchema,
+  insertQuoteSchema,
+  insertInvoiceSchema,
+  insertFollowUpSchema,
+} from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Dashboard routes
+  app.get("/api/dashboard/stats", isAuthenticated, async (req, res) => {
+    try {
+      const stats = await storage.getDashboardStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching dashboard stats:", error);
+      res.status(500).json({ message: "Failed to fetch dashboard stats" });
+    }
+  });
+
+  // Lead routes
+  app.get("/api/leads", isAuthenticated, async (req, res) => {
+    try {
+      const leads = await storage.getLeads();
+      res.json(leads);
+    } catch (error) {
+      console.error("Error fetching leads:", error);
+      res.status(500).json({ message: "Failed to fetch leads" });
+    }
+  });
+
+  app.post("/api/leads", isAuthenticated, async (req, res) => {
+    try {
+      const leadData = insertLeadSchema.parse(req.body);
+      const lead = await storage.createLead(leadData);
+      res.status(201).json(lead);
+    } catch (error) {
+      console.error("Error creating lead:", error);
+      res.status(400).json({ message: "Failed to create lead" });
+    }
+  });
+
+  app.get("/api/leads/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const lead = await storage.getLead(id);
+      if (!lead) {
+        return res.status(404).json({ message: "Lead not found" });
+      }
+      res.json(lead);
+    } catch (error) {
+      console.error("Error fetching lead:", error);
+      res.status(500).json({ message: "Failed to fetch lead" });
+    }
+  });
+
+  app.put("/api/leads/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const leadData = insertLeadSchema.partial().parse(req.body);
+      const lead = await storage.updateLead(id, leadData);
+      res.json(lead);
+    } catch (error) {
+      console.error("Error updating lead:", error);
+      res.status(400).json({ message: "Failed to update lead" });
+    }
+  });
+
+  app.delete("/api/leads/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteLead(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting lead:", error);
+      res.status(500).json({ message: "Failed to delete lead" });
+    }
+  });
+
+  // Customer routes
+  app.get("/api/customers", isAuthenticated, async (req, res) => {
+    try {
+      const customers = await storage.getCustomers();
+      res.json(customers);
+    } catch (error) {
+      console.error("Error fetching customers:", error);
+      res.status(500).json({ message: "Failed to fetch customers" });
+    }
+  });
+
+  app.post("/api/customers", isAuthenticated, async (req, res) => {
+    try {
+      const customerData = insertCustomerSchema.parse(req.body);
+      const customer = await storage.createCustomer(customerData);
+      res.status(201).json(customer);
+    } catch (error) {
+      console.error("Error creating customer:", error);
+      res.status(400).json({ message: "Failed to create customer" });
+    }
+  });
+
+  app.get("/api/customers/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const customer = await storage.getCustomer(id);
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+      res.json(customer);
+    } catch (error) {
+      console.error("Error fetching customer:", error);
+      res.status(500).json({ message: "Failed to fetch customer" });
+    }
+  });
+
+  app.put("/api/customers/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const customerData = insertCustomerSchema.partial().parse(req.body);
+      const customer = await storage.updateCustomer(id, customerData);
+      res.json(customer);
+    } catch (error) {
+      console.error("Error updating customer:", error);
+      res.status(400).json({ message: "Failed to update customer" });
+    }
+  });
+
+  app.delete("/api/customers/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteCustomer(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting customer:", error);
+      res.status(500).json({ message: "Failed to delete customer" });
+    }
+  });
+
+  // Carrier routes
+  app.get("/api/carriers", isAuthenticated, async (req, res) => {
+    try {
+      const carriers = await storage.getCarriers();
+      res.json(carriers);
+    } catch (error) {
+      console.error("Error fetching carriers:", error);
+      res.status(500).json({ message: "Failed to fetch carriers" });
+    }
+  });
+
+  app.post("/api/carriers", isAuthenticated, async (req, res) => {
+    try {
+      const carrierData = insertCarrierSchema.parse(req.body);
+      const carrier = await storage.createCarrier(carrierData);
+      res.status(201).json(carrier);
+    } catch (error) {
+      console.error("Error creating carrier:", error);
+      res.status(400).json({ message: "Failed to create carrier" });
+    }
+  });
+
+  app.get("/api/carriers/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const carrier = await storage.getCarrier(id);
+      if (!carrier) {
+        return res.status(404).json({ message: "Carrier not found" });
+      }
+      res.json(carrier);
+    } catch (error) {
+      console.error("Error fetching carrier:", error);
+      res.status(500).json({ message: "Failed to fetch carrier" });
+    }
+  });
+
+  app.put("/api/carriers/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const carrierData = insertCarrierSchema.partial().parse(req.body);
+      const carrier = await storage.updateCarrier(id, carrierData);
+      res.json(carrier);
+    } catch (error) {
+      console.error("Error updating carrier:", error);
+      res.status(400).json({ message: "Failed to update carrier" });
+    }
+  });
+
+  app.delete("/api/carriers/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteCarrier(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting carrier:", error);
+      res.status(500).json({ message: "Failed to delete carrier" });
+    }
+  });
+
+  // Order routes
+  app.get("/api/orders", isAuthenticated, async (req, res) => {
+    try {
+      const orders = await storage.getOrdersWithDetails();
+      res.json(orders);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      res.status(500).json({ message: "Failed to fetch orders" });
+    }
+  });
+
+  app.post("/api/orders", isAuthenticated, async (req, res) => {
+    try {
+      const orderData = insertOrderSchema.parse(req.body);
+      const order = await storage.createOrder(orderData);
+      res.status(201).json(order);
+    } catch (error) {
+      console.error("Error creating order:", error);
+      res.status(400).json({ message: "Failed to create order" });
+    }
+  });
+
+  app.get("/api/orders/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const order = await storage.getOrder(id);
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      res.json(order);
+    } catch (error) {
+      console.error("Error fetching order:", error);
+      res.status(500).json({ message: "Failed to fetch order" });
+    }
+  });
+
+  app.put("/api/orders/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const orderData = insertOrderSchema.partial().parse(req.body);
+      const order = await storage.updateOrder(id, orderData);
+      res.json(order);
+    } catch (error) {
+      console.error("Error updating order:", error);
+      res.status(400).json({ message: "Failed to update order" });
+    }
+  });
+
+  app.delete("/api/orders/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteOrder(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting order:", error);
+      res.status(500).json({ message: "Failed to delete order" });
+    }
+  });
+
+  // Dispatch routes
+  app.get("/api/dispatches", isAuthenticated, async (req, res) => {
+    try {
+      const dispatches = await storage.getDispatchesWithDetails();
+      res.json(dispatches);
+    } catch (error) {
+      console.error("Error fetching dispatches:", error);
+      res.status(500).json({ message: "Failed to fetch dispatches" });
+    }
+  });
+
+  app.post("/api/dispatches", isAuthenticated, async (req, res) => {
+    try {
+      const dispatchData = insertDispatchSchema.parse(req.body);
+      const dispatch = await storage.createDispatch(dispatchData);
+      res.status(201).json(dispatch);
+    } catch (error) {
+      console.error("Error creating dispatch:", error);
+      res.status(400).json({ message: "Failed to create dispatch" });
+    }
+  });
+
+  app.put("/api/dispatches/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const dispatchData = insertDispatchSchema.partial().parse(req.body);
+      const dispatch = await storage.updateDispatch(id, dispatchData);
+      res.json(dispatch);
+    } catch (error) {
+      console.error("Error updating dispatch:", error);
+      res.status(400).json({ message: "Failed to update dispatch" });
+    }
+  });
+
+  // Quote routes
+  app.get("/api/quotes", isAuthenticated, async (req, res) => {
+    try {
+      const quotes = await storage.getQuotes();
+      res.json(quotes);
+    } catch (error) {
+      console.error("Error fetching quotes:", error);
+      res.status(500).json({ message: "Failed to fetch quotes" });
+    }
+  });
+
+  app.post("/api/quotes", isAuthenticated, async (req, res) => {
+    try {
+      const quoteData = insertQuoteSchema.parse(req.body);
+      const quote = await storage.createQuote(quoteData);
+      res.status(201).json(quote);
+    } catch (error) {
+      console.error("Error creating quote:", error);
+      res.status(400).json({ message: "Failed to create quote" });
+    }
+  });
+
+  app.put("/api/quotes/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const quoteData = insertQuoteSchema.partial().parse(req.body);
+      const quote = await storage.updateQuote(id, quoteData);
+      res.json(quote);
+    } catch (error) {
+      console.error("Error updating quote:", error);
+      res.status(400).json({ message: "Failed to update quote" });
+    }
+  });
+
+  // Invoice routes
+  app.get("/api/invoices", isAuthenticated, async (req, res) => {
+    try {
+      const invoices = await storage.getInvoices();
+      res.json(invoices);
+    } catch (error) {
+      console.error("Error fetching invoices:", error);
+      res.status(500).json({ message: "Failed to fetch invoices" });
+    }
+  });
+
+  app.post("/api/invoices", isAuthenticated, async (req, res) => {
+    try {
+      const invoiceData = insertInvoiceSchema.parse(req.body);
+      const invoice = await storage.createInvoice(invoiceData);
+      res.status(201).json(invoice);
+    } catch (error) {
+      console.error("Error creating invoice:", error);
+      res.status(400).json({ message: "Failed to create invoice" });
+    }
+  });
+
+  app.put("/api/invoices/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const invoiceData = insertInvoiceSchema.partial().parse(req.body);
+      const invoice = await storage.updateInvoice(id, invoiceData);
+      res.json(invoice);
+    } catch (error) {
+      console.error("Error updating invoice:", error);
+      res.status(400).json({ message: "Failed to update invoice" });
+    }
+  });
+
+  // Follow-up routes
+  app.get("/api/followups", isAuthenticated, async (req, res) => {
+    try {
+      const followUps = await storage.getFollowUps();
+      res.json(followUps);
+    } catch (error) {
+      console.error("Error fetching follow-ups:", error);
+      res.status(500).json({ message: "Failed to fetch follow-ups" });
+    }
+  });
+
+  app.get("/api/followups/urgent", isAuthenticated, async (req, res) => {
+    try {
+      const urgentFollowUps = await storage.getUrgentFollowUps();
+      res.json(urgentFollowUps);
+    } catch (error) {
+      console.error("Error fetching urgent follow-ups:", error);
+      res.status(500).json({ message: "Failed to fetch urgent follow-ups" });
+    }
+  });
+
+  app.post("/api/followups", isAuthenticated, async (req, res) => {
+    try {
+      const followUpData = insertFollowUpSchema.parse(req.body);
+      const followUp = await storage.createFollowUp(followUpData);
+      res.status(201).json(followUp);
+    } catch (error) {
+      console.error("Error creating follow-up:", error);
+      res.status(400).json({ message: "Failed to create follow-up" });
+    }
+  });
+
+  app.put("/api/followups/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const followUpData = insertFollowUpSchema.partial().parse(req.body);
+      const followUp = await storage.updateFollowUp(id, followUpData);
+      res.json(followUp);
+    } catch (error) {
+      console.error("Error updating follow-up:", error);
+      res.status(400).json({ message: "Failed to update follow-up" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
