@@ -101,6 +101,8 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - June 22, 2025: Updated database schema with username, password, and role columns
 - June 22, 2025: Created authentication pages with login/registration forms
 - June 22, 2025: Integrated role-based UI components with permission checks
+- June 22, 2025: Added interactive action forms to dashboard - New Order, Add Lead, Create Quote, Add Customer
+- June 22, 2025: Fixed PostgreSQL session store errors and blank screen authentication issues
 
 ## Changelog
 - June 16, 2025. Initial setup
