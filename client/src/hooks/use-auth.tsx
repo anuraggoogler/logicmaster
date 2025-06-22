@@ -36,6 +36,8 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   
+  console.log("AuthProvider: rendering");
+  
   const {
     data: user,
     error,
@@ -43,21 +45,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   } = useQuery<User | undefined, Error>({
     queryKey: ["/api/user"],
     queryFn: async () => {
+      console.log("AuthProvider: fetching user data");
       try {
         const response = await fetch("/api/user", { credentials: "include" });
+        console.log("AuthProvider: user response status", response.status);
         if (response.status === 401) {
+          console.log("AuthProvider: user not authenticated");
           return null;
         }
         if (!response.ok) {
           throw new Error("Failed to fetch user");
         }
-        return await response.json();
+        const userData = await response.json();
+        console.log("AuthProvider: user data", userData);
+        return userData;
       } catch (error) {
+        console.log("AuthProvider: error fetching user", error);
         return null;
       }
     },
     retry: false,
   });
+  
+  console.log("AuthProvider: user =", user, "isLoading =", isLoading, "error =", error);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {

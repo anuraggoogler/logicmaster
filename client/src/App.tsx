@@ -11,14 +11,19 @@ import { ThemeProvider } from "next-themes";
 
 function Router() {
   const { user, isLoading } = useAuth();
+  
+  console.log("Router: user =", user, "isLoading =", isLoading);
 
   if (isLoading) {
+    console.log("Router: showing loading spinner");
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
       </div>
     );
   }
+
+  console.log("Router: rendering routes, user authenticated =", !!user);
 
   return (
     <Switch>
@@ -45,6 +50,8 @@ function Router() {
 }
 
 function App() {
+  console.log("App component rendering");
+  
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider
