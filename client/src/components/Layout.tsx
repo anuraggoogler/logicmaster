@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { 
   Truck, 
   BarChart3, 
@@ -45,19 +46,22 @@ export default function Layout() {
   const ActiveComponent = navigationItems.find(item => item.id === activeTab)?.component || Dashboard;
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       {/* Sidebar */}
-      <div className="w-64 bg-white shadow-lg border-r border-gray-200 flex flex-col">
+      <div className="w-64 bg-white dark:bg-gray-800 shadow-lg border-r border-gray-200 dark:border-gray-700 flex flex-col">
         {/* Logo Header */}
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <Truck className="text-white h-6 w-6" />
+        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                <Truck className="text-white h-6 w-6" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-gray-900 dark:text-white">EverFlown</h1>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Logistics</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">EverFlown</h1>
-              <p className="text-sm text-gray-500">Logistics</p>
-            </div>
+            <ThemeToggle />
           </div>
         </div>
 
@@ -73,8 +77,8 @@ export default function Layout() {
                 onClick={() => setActiveTab(item.id)}
                 className={`flex items-center space-x-3 px-4 py-3 w-full text-left rounded-lg transition-colors ${
                   isActive 
-                    ? 'text-primary bg-blue-50 font-medium' 
-                    : 'text-gray-700 hover:bg-gray-50'
+                    ? 'text-primary bg-blue-50 dark:bg-blue-900/20 font-medium' 
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >
                 <Icon className="w-5 h-5" />
@@ -85,27 +89,27 @@ export default function Layout() {
         </nav>
 
         {/* User Profile */}
-        <div className="p-4 border-t border-gray-200">
+        <div className="p-4 border-t border-gray-200 dark:border-gray-700">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-              <span className="text-gray-600 text-sm font-medium">
-                {user?.firstName?.charAt(0) || user?.email?.charAt(0) || 'U'}
+            <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center">
+              <span className="text-gray-600 dark:text-gray-300 text-sm font-medium">
+                {(user as any)?.firstName?.charAt(0) || (user as any)?.email?.charAt(0) || 'U'}
               </span>
             </div>
             <div className="flex-1">
-              <p className="text-sm font-medium text-gray-900">
-                {user?.firstName && user?.lastName 
-                  ? `${user.firstName} ${user.lastName}` 
-                  : user?.email || 'User'
+              <p className="text-sm font-medium text-gray-900 dark:text-white">
+                {(user as any)?.firstName && (user as any)?.lastName 
+                  ? `${(user as any).firstName} ${(user as any).lastName}` 
+                  : (user as any)?.email || 'User'
                 }
               </p>
-              <p className="text-xs text-gray-500">{user?.role || 'Admin'}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{(user as any)?.role || 'Admin'}</p>
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => window.location.href = '/api/logout'}
-              className="text-gray-400 hover:text-gray-600"
+              className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
             >
               <LogOut className="w-4 h-4" />
             </Button>
