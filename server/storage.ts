@@ -110,7 +110,7 @@ export class DatabaseStorage implements IStorage {
     const PostgresSessionStore = connectPg(session);
     this.sessionStore = new PostgresSessionStore({
       conString: process.env.DATABASE_URL,
-      createTableIfMissing: true,
+      createTableIfMissing: false, // Don't try to create tables/indexes
       errorLog: () => {}, // Suppress harmless "relation already exists" warnings
     });
   }
