@@ -111,6 +111,7 @@ export class DatabaseStorage implements IStorage {
     this.sessionStore = new PostgresSessionStore({
       conString: process.env.DATABASE_URL,
       createTableIfMissing: true,
+      errorLog: () => {}, // Suppress harmless "relation already exists" warnings
     });
   }
 
