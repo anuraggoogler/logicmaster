@@ -1,5 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Truck, Users, FileText, BarChart3 } from "lucide-react";
 
 export default function Landing() {
@@ -12,15 +18,19 @@ export default function Landing() {
               <Truck className="h-8 w-8 text-white" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">EverFlown Logistics</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+            EverFlow Logistics
+          </h1>
           <p className="text-xl text-gray-600 mb-8">
             Complete Freight Brokerage Operations Platform
           </p>
           <p className="text-gray-600 mb-8 max-w-2xl mx-auto">
-            Streamline your freight operations with our comprehensive platform. Manage leads, customers, carriers, orders, and dispatch operations all in one place.
+            Streamline your freight operations with our comprehensive platform.
+            Manage leads, customers, carriers, orders, and dispatch operations
+            all in one place.
           </p>
-          <Button 
-            onClick={() => window.location.href = '/api/login'}
+          <Button
+            onClick={() => (window.location.href = "/api/login")}
             className="bg-primary hover:bg-blue-700 text-white px-8 py-3 text-lg"
           >
             Get Started
@@ -35,7 +45,8 @@ export default function Landing() {
             </CardHeader>
             <CardContent>
               <CardDescription>
-                Track potential customers and convert leads into profitable orders
+                Track potential customers and convert leads into profitable
+                orders
               </CardDescription>
             </CardContent>
           </Card>
@@ -47,7 +58,8 @@ export default function Landing() {
             </CardHeader>
             <CardContent>
               <CardDescription>
-                Efficiently assign loads to carriers and track shipments in real-time
+                Efficiently assign loads to carriers and track shipments in
+                real-time
               </CardDescription>
             </CardContent>
           </Card>
@@ -59,7 +71,8 @@ export default function Landing() {
             </CardHeader>
             <CardContent>
               <CardDescription>
-                Automated billing for customers and payment processing for carriers
+                Automated billing for customers and payment processing for
+                carriers
               </CardDescription>
             </CardContent>
           </Card>
@@ -71,7 +84,8 @@ export default function Landing() {
             </CardHeader>
             <CardContent>
               <CardDescription>
-                Comprehensive insights into your operations and performance metrics
+                Comprehensive insights into your operations and performance
+                metrics
               </CardDescription>
             </CardContent>
           </Card>
