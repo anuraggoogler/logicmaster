@@ -89,11 +89,7 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
         distance: data.distance ? parseInt(data.distance) : null,
         weight: data.weight ? parseFloat(data.weight) : null,
       };
-      return apiRequest("/api/quotes", {
-        method: "POST",
-        body: JSON.stringify(payload),
-        headers: { "Content-Type": "application/json" },
-      });
+      return apiRequest("POST", "/api/quotes", payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/quotes"] });

@@ -9,6 +9,7 @@ import {
   decimal,
   date,
   boolean,
+  integer,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
@@ -25,14 +26,16 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table (mandatory for Replit Auth)
+// User storage table with username/password authentication
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().notNull(),
+  username: varchar("username").unique().notNull(),
+  password: varchar("password").notNull(),
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  role: varchar("role").default("broker").notNull(),
+  role: varchar("role").default("user").notNull(), // admin, broker, user
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -157,13 +160,15 @@ export const quotes = pgTable("quotes", {
   originState: text("origin_state").notNull(),
   destinationCity: text("destination_city").notNull(),
   destinationState: text("destination_state").notNull(),
-  pickupDate: date("pickup_date"),
+  pickupDate: text("pickup_date"),
+  deliveryDate: text("delivery_date"),
   equipmentType: text("equipment_type").notNull(),
   weight: decimal("weight", { precision: 10, scale: 2 }),
+  distance: decimal("distance", { precision: 10, scale: 2 }),
   commodity: text("commodity"),
   quotedRate: decimal("quoted_rate", { precision: 10, scale: 2 }).notNull(),
-  validUntil: date("valid_until").notNull(),
-  status: text("status").default("pending").notNull(), // pending, accepted, rejected, expired
+  validUntil: text("valid_until").notNull(),
+  status: text("status").default("draft").notNull(), // draft, sent, accepted, rejected, expired
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

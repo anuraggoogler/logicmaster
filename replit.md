@@ -95,8 +95,16 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - **REPL_ID**: Replit environment identifier
 - **ISSUER_URL**: OpenID Connect issuer for authentication
 
+## Recent Changes
+- June 22, 2025: Implemented username/password authentication system with default admin:admin credentials
+- June 22, 2025: Added ACL role-based system (Admin/Broker/User) with permission enforcement
+- June 22, 2025: Updated database schema with username, password, and role columns
+- June 22, 2025: Created authentication pages with login/registration forms
+- June 22, 2025: Integrated role-based UI components with permission checks
+
 ## Changelog
 - June 16, 2025. Initial setup
+- June 22, 2025. Authentication system and ACL implementation
 
 ## User Preferences
 

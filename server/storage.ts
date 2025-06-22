@@ -29,11 +29,16 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql, and, or, like, ilike } from "drizzle-orm";
+import connectPg from "connect-pg-simple";
+import session from "express-session";
 
 export interface IStorage {
-  // User operations (mandatory for Replit Auth)
+  // User operations (username/password auth)
   getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: UpsertUser): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
+  sessionStore: any;
 
   // Lead operations
   createLead(lead: InsertLead): Promise<Lead>;
@@ -99,9 +104,29 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  // User operations (mandatory for Replit Auth)
+  sessionStore: any;
+
+  constructor() {
+    const PostgresSessionStore = connectPg(session);
+    this.sessionStore = new PostgresSessionStore({
+      conString: process.env.DATABASE_URL,
+      createTableIfMissing: true,
+    });
+  }
+
+  // User operations (username/password auth)
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async createUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(userData).returning();
     return user;
   }
 

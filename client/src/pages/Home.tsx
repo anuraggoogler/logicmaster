@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/hooks/use-auth";
 import { Route, Switch, Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { getUserPermissions, getRoleDisplayName, getRoleBadgeColor } from "@/lib/acl";
 import { 
   LayoutDashboard, 
   Users, 
@@ -18,7 +19,8 @@ import {
   X
 } from "lucide-react";
 import Dashboard from "@/components/Dashboard";
-import ImprovedLeadsQuotes from "@/components/ImprovedLeadsQuotes";
+import LeadManagement from "@/components/LeadManagement";
+import QuoteManagement from "@/components/QuoteManagement";
 import CustomerList from "@/components/CustomerList";
 import CarrierList from "@/components/CarrierList";
 import OrderList from "@/components/OrderList";
@@ -27,13 +29,15 @@ import Invoices from "@/components/Invoices";
 import FollowUp from "@/components/FollowUp";
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, logoutMutation } = useAuth();
   const [location] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const permissions = getUserPermissions(user);
 
   const navItems = [
     { path: "/", icon: LayoutDashboard, label: "Dashboard" },
-    { path: "/leads-quotes", icon: FileText, label: "Leads & Quotes" },
+    { path: "/leads", icon: Users, label: "Leads" },
+    { path: "/quotes", icon: FileText, label: "Quotes" },
     { path: "/customers", icon: Users, label: "Customers" },
     { path: "/carriers", icon: Truck, label: "Carriers" },
     { path: "/orders", icon: Package, label: "Orders" },
@@ -136,18 +140,22 @@ export default function Home() {
                     <CardContent className="p-0 flex items-center gap-2">
                       <User className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                       <span className="text-sm text-gray-700 dark:text-gray-300">
-                        {(user as any)?.firstName || (user as any)?.email || "User"}
+                        {user.firstName || user.username || "User"}
+                      </span>
+                      <span className={`px-2 py-1 text-xs rounded-full ${getRoleBadgeColor(user.role)}`}>
+                        {getRoleDisplayName(user.role)}
                       </span>
                     </CardContent>
                   </Card>
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => window.location.href = "/api/logout"}
+                    onClick={() => logoutMutation.mutate()}
+                    disabled={logoutMutation.isPending}
                     className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
                     <LogOut className="w-4 h-4 mr-2" />
-                    Logout
+                    {logoutMutation.isPending ? "Logging out..." : "Logout"}
                   </Button>
                 </div>
               )}
@@ -159,7 +167,8 @@ export default function Home() {
         <main className="flex-1 overflow-auto">
           <Switch>
             <Route path="/" component={Dashboard} />
-            <Route path="/leads-quotes" component={ImprovedLeadsQuotes} />
+            <Route path="/leads" component={LeadManagement} />
+            <Route path="/quotes" component={QuoteManagement} />
             <Route path="/customers" component={CustomerList} />
             <Route path="/carriers" component={CarrierList} />
             <Route path="/orders" component={OrderList} />
