@@ -18,6 +18,13 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
+          <Route path="/leads-quotes" component={Home} />
+          <Route path="/customers" component={Home} />
+          <Route path="/carriers" component={Home} />
+          <Route path="/orders" component={Home} />
+          <Route path="/dispatches" component={Home} />
+          <Route path="/invoices" component={Home} />
+          <Route path="/followups" component={Home} />
         </>
       )}
       <Route component={NotFound} />

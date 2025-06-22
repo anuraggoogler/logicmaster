@@ -69,8 +69,8 @@ export default function Home() {
             <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
               {navItems.map((item) => (
                 <Link key={item.path} href={item.path}>
-                  <a
-                    className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                  <div
+                    className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                       isActive(item.path)
                         ? "bg-primary text-white"
                         : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -79,7 +79,7 @@ export default function Home() {
                   >
                     <item.icon className="w-5 h-5 mr-3" />
                     {item.label}
-                  </a>
+                  </div>
                 </Link>
               ))}
             </nav>
@@ -95,8 +95,8 @@ export default function Home() {
         <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
           {navItems.map((item) => (
             <Link key={item.path} href={item.path}>
-              <a
-                className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+              <div
+                className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
                   isActive(item.path)
                     ? "bg-primary text-white"
                     : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -104,7 +104,7 @@ export default function Home() {
               >
                 <item.icon className="w-5 h-5 mr-3" />
                 {item.label}
-              </a>
+              </div>
             </Link>
           ))}
         </nav>
@@ -136,7 +136,7 @@ export default function Home() {
                     <CardContent className="p-0 flex items-center gap-2">
                       <User className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                       <span className="text-sm text-gray-700 dark:text-gray-300">
-                        {user.firstName || user.email}
+                        {(user as any)?.firstName || (user as any)?.email || "User"}
                       </span>
                     </CardContent>
                   </Card>

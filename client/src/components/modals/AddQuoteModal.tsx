@@ -1,65 +1,98 @@
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { insertQuoteSchema, type InsertQuote } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { insertQuoteSchema, type InsertQuote, type Lead, type Customer } from "@shared/schema";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface AddQuoteModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
+const formSchema = insertQuoteSchema.extend({
+  leadId: insertQuoteSchema.shape.leadId.optional(),
+  customerId: insertQuoteSchema.shape.customerId.optional(),
+});
+
+type FormData = {
+  quoteNumber: string;
+  originCity: string;
+  originState: string;
+  destinationCity: string;
+  destinationState: string;
+  equipmentType: string;
+  quotedRate: string;
+  validUntil: string;
+  pickupDate?: string;
+  deliveryDate?: string;
+  distance?: string;
+  weight?: string;
+  commodity?: string;
+  notes?: string;
+};
+
 export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { data: leads = [] } = useQuery({
-    queryKey: ["/api/leads"],
-    retry: false,
-  });
-
-  const { data: customers = [] } = useQuery({
-    queryKey: ["/api/customers"],
-    retry: false,
-  });
-
-  const form = useForm<InsertQuote>({
-    resolver: zodResolver(insertQuoteSchema),
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       quoteNumber: `QTE-${Date.now()}`,
       originCity: "",
       originState: "",
       destinationCity: "",
       destinationState: "",
-      equipmentType: "",
-      weight: 0,
-      commodity: "",
-      quotedRate: 0,
+      equipmentType: "Dry Van",
+      quotedRate: "",
       validUntil: "",
-      status: "pending",
+      pickupDate: "",
+      deliveryDate: "",
+      distance: "",
+      weight: "",
+      commodity: "",
       notes: "",
     },
   });
 
-  const createQuoteMutation = useMutation({
-    mutationFn: async (data: InsertQuote) => {
-      setIsSubmitting(true);
-      await apiRequest("/api/quotes", {
+  const mutation = useMutation({
+    mutationFn: async (data: FormData) => {
+      const payload = {
+        ...data,
+        quotedRate: parseFloat(data.quotedRate),
+        distance: data.distance ? parseInt(data.distance) : null,
+        weight: data.weight ? parseFloat(data.weight) : null,
+      };
+      return apiRequest("/api/quotes", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json" },
       });
     },
     onSuccess: () => {
@@ -71,43 +104,25 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
       form.reset();
       onOpenChange(false);
     },
-    onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
+    onError: (error: Error) => {
       toast({
         title: "Error",
-        description: "Failed to create quote",
+        description: error.message,
         variant: "destructive",
       });
     },
-    onSettled: () => {
-      setIsSubmitting(false);
-    },
   });
 
-  const onSubmit = (data: InsertQuote) => {
-    createQuoteMutation.mutate(data);
+  const onSubmit = (data: FormData) => {
+    mutation.mutate(data);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
         <DialogHeader>
-          <DialogTitle className="text-gray-900 dark:text-white">Create New Quote</DialogTitle>
-          <DialogDescription className="text-gray-600 dark:text-gray-400">
-            Generate a new freight quote for a potential customer.
-          </DialogDescription>
+          <DialogTitle className="text-gray-900 dark:text-white">Add New Quote</DialogTitle>
         </DialogHeader>
-
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -116,11 +131,11 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
                 name="quoteNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Quote Number</FormLabel>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Quote Number</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="QTE-2024-001"
+                      <Input 
+                        placeholder="QTE-001" 
+                        {...field} 
                         className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                       />
                     </FormControl>
@@ -128,76 +143,24 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
-                name="status"
+                name="equipmentType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Status</FormLabel>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Equipment Type</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                          <SelectValue placeholder="Select status" />
+                          <SelectValue placeholder="Select equipment type" />
                         </SelectTrigger>
                       </FormControl>
-                      <SelectContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="accepted">Accepted</SelectItem>
-                        <SelectItem value="rejected">Rejected</SelectItem>
-                        <SelectItem value="expired">Expired</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="leadId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Associated Lead</FormLabel>
-                    <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
-                      <FormControl>
-                        <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                          <SelectValue placeholder="Select lead" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-                        {(leads as Lead[]).map((lead) => (
-                          <SelectItem key={lead.id} value={lead.id.toString()}>
-                            {lead.companyName}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="customerId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Customer (Optional)</FormLabel>
-                    <Select onValueChange={(value) => field.onChange(value ? parseInt(value) : undefined)} value={field.value?.toString()}>
-                      <FormControl>
-                        <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                          <SelectValue placeholder="Select customer" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-                        {(customers as Customer[]).map((customer) => (
-                          <SelectItem key={customer.id} value={customer.id.toString()}>
-                            {customer.companyName}
-                          </SelectItem>
-                        ))}
+                      <SelectContent className="bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600">
+                        <SelectItem value="Dry Van">Dry Van</SelectItem>
+                        <SelectItem value="Refrigerated">Refrigerated</SelectItem>
+                        <SelectItem value="Flatbed">Flatbed</SelectItem>
+                        <SelectItem value="Step Deck">Step Deck</SelectItem>
+                        <SelectItem value="Lowboy">Lowboy</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -212,11 +175,11 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
                 name="originCity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Origin City</FormLabel>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Origin City</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="Los Angeles"
+                      <Input 
+                        placeholder="Los Angeles" 
+                        {...field} 
                         className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                       />
                     </FormControl>
@@ -224,18 +187,16 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="originState"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Origin State</FormLabel>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Origin State</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="CA"
-                        maxLength={2}
+                      <Input 
+                        placeholder="CA" 
+                        {...field} 
                         className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                       />
                     </FormControl>
@@ -251,11 +212,11 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
                 name="destinationCity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Destination City</FormLabel>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Destination City</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="Chicago"
+                      <Input 
+                        placeholder="Chicago" 
+                        {...field} 
                         className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                       />
                     </FormControl>
@@ -263,18 +224,16 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="destinationState"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Destination State</FormLabel>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Destination State</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="IL"
-                        maxLength={2}
+                      <Input 
+                        placeholder="IL" 
+                        {...field} 
                         className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                       />
                     </FormControl>
@@ -285,86 +244,75 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="equipmentType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Equipment Type</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white">
-                          <SelectValue placeholder="Select equipment" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-                        <SelectItem value="Dry Van">Dry Van</SelectItem>
-                        <SelectItem value="Refrigerated">Refrigerated</SelectItem>
-                        <SelectItem value="Flatbed">Flatbed</SelectItem>
-                        <SelectItem value="Step Deck">Step Deck</SelectItem>
-                        <SelectItem value="Lowboy">Lowboy</SelectItem>
-                        <SelectItem value="Tanker">Tanker</SelectItem>
-                        <SelectItem value="Auto Transport">Auto Transport</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="weight"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Weight (lbs)</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="number"
-                        placeholder="25000"
-                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                        className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="commodity"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Commodity</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="Electronics"
-                        className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
               <FormField
                 control={form.control}
                 name="quotedRate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-gray-900 dark:text-white">Quoted Rate ($)</FormLabel>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Quoted Rate ($)</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        type="number"
-                        step="0.01"
-                        placeholder="2500.00"
-                        onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                      <Input 
+                        type="number" 
+                        step="0.01" 
+                        placeholder="2500.00" 
+                        {...field} 
+                        className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="weight"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Weight (lbs)</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="25000" 
+                        {...field} 
+                        value={field.value || ""}
+                        className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="validUntil"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Valid Until</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="date" 
+                        {...field} 
+                        className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="pickupDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-gray-700 dark:text-gray-300">Pickup Date</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="date" 
+                        {...field} 
+                        value={field.value || ""}
                         className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                       />
                     </FormControl>
@@ -376,14 +324,15 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
 
             <FormField
               control={form.control}
-              name="validUntil"
+              name="commodity"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-gray-900 dark:text-white">Valid Until</FormLabel>
+                  <FormLabel className="text-gray-700 dark:text-gray-300">Commodity</FormLabel>
                   <FormControl>
-                    <Input
-                      {...field}
-                      type="date"
+                    <Input 
+                      placeholder="Electronics, Food, etc." 
+                      {...field} 
+                      value={field.value || ""}
                       className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                     />
                   </FormControl>
@@ -397,13 +346,14 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-gray-900 dark:text-white">Notes</FormLabel>
+                  <FormLabel className="text-gray-700 dark:text-gray-300">Notes</FormLabel>
                   <FormControl>
-                    <Textarea
-                      {...field}
-                      placeholder="Additional quote details..."
+                    <Textarea 
+                      placeholder="Additional notes or requirements..." 
                       className="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                       rows={3}
+                      {...field}
+                      value={field.value || ""}
                     />
                   </FormControl>
                   <FormMessage />
@@ -411,21 +361,21 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
               )}
             />
 
-            <div className="flex justify-end gap-3 pt-4">
-              <Button
-                type="button"
-                variant="outline"
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button 
+                type="button" 
+                variant="outline" 
                 onClick={() => onOpenChange(false)}
                 className="border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
+              <Button 
+                type="submit" 
+                disabled={mutation.isPending}
                 className="bg-primary hover:bg-primary/90 text-white"
               >
-                {isSubmitting ? "Creating..." : "Create Quote"}
+                {mutation.isPending ? "Creating..." : "Create Quote"}
               </Button>
             </div>
           </form>
