@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, requireRole, createDefaultAdmin, isAuthenticated } from "./auth";
+import { setupAuth, requireRole, createDefaultAdmin, isAuthenticated, hashPassword } from "./auth";
 import {
   insertLeadSchema,
   insertCustomerSchema,
@@ -11,6 +11,7 @@ import {
   insertQuoteSchema,
   insertInvoiceSchema,
   insertFollowUpSchema,
+  insertUserSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -377,6 +378,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching follow-ups:", error);
       res.status(500).json({ message: "Failed to fetch follow-ups" });
+    }
+  });
+
+  // User management routes
+  app.get("/api/users", isAuthenticated, requireRole("admin"), async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.post("/api/users", isAuthenticated, requireRole("admin"), async (req, res) => {
+    try {
+      const userData = insertUserSchema.parse(req.body);
+      // Hash the password before creating the user
+      if (userData.password) {
+        userData.password = await hashPassword(userData.password);
+      }
+      const user = await storage.createUser(userData);
+      res.status(201).json(user);
+    } catch (error) {
+      console.error("Error creating user:", error);
+      res.status(500).json({ message: "Failed to create user" });
+    }
+  });
+
+  app.put("/api/users/:id", isAuthenticated, requireRole("admin"), async (req, res) => {
+    try {
+      const id = req.params.id;
+      const userData = req.body;
+      // Hash password if it's being updated
+      if (userData.password && userData.password.trim() !== '') {
+        userData.password = await hashPassword(userData.password);
+      } else {
+        // Remove password field if it's empty (keep existing password)
+        delete userData.password;
+      }
+      const user = await storage.updateUser(id, userData);
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
+  app.delete("/api/users/:id", isAuthenticated, requireRole("admin"), async (req, res) => {
+    try {
+      const id = req.params.id;
+      await storage.deleteUser(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Failed to delete user" });
     }
   });
 

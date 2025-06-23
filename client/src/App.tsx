@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import AuthPage from "@/pages/auth-page";
+import UserManagement from "@/pages/UserManagement";
 import { ThemeProvider } from "next-themes";
 
 function Router() {
@@ -42,6 +43,7 @@ function Router() {
           <Route path="/dispatches" component={Home} />
           <Route path="/invoices" component={Home} />
           <Route path="/followups" component={Home} />
+          <Route path="/users" component={UserManagement} />
         </>
       )}
       <Route component={NotFound} />

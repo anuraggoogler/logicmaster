@@ -26,6 +26,8 @@ import DispatchList from "./DispatchList";
 import Tracing from "./Tracing";
 import Invoices from "./Invoices";
 import FollowUp from "./FollowUp";
+import UserManagement from "../pages/UserManagement";
+import { getUserPermissions } from "../lib/acl";
 
 const navigationItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3, component: Dashboard },
@@ -37,13 +39,23 @@ const navigationItems = [
   { id: 'tracing', label: 'Tracing', icon: MapPin, component: Tracing },
   { id: 'invoices', label: 'Invoices', icon: File, component: Invoices },
   { id: 'followup', label: 'Follow Up', icon: Bell, component: FollowUp },
+  { id: 'users', label: 'User Management', icon: Settings, component: UserManagement, requiresAdmin: true },
 ];
 
 export default function Layout() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
+  const permissions = getUserPermissions(user);
   
-  const ActiveComponent = navigationItems.find(item => item.id === activeTab)?.component || Dashboard;
+  // Filter navigation items based on user permissions
+  const filteredNavigationItems = navigationItems.filter(item => {
+    if (item.requiresAdmin) {
+      return permissions.canManageUsers;
+    }
+    return true;
+  });
+  
+  const ActiveComponent = filteredNavigationItems.find(item => item.id === activeTab)?.component || Dashboard;
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">

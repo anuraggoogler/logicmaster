@@ -27,33 +27,39 @@ export default function Dashboard() {
   const [newQuoteOpen, setNewQuoteOpen] = useState(false);
   const [newCustomerOpen, setNewCustomerOpen] = useState(false);
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats = {}, isLoading: statsLoading } = useQuery({
     queryKey: ['/api/dashboard/stats'],
   });
 
-  const { data: orders, isLoading: ordersLoading } = useQuery({
+  const { data: orders = [], isLoading: ordersLoading } = useQuery({
     queryKey: ['/api/orders'],
   });
 
-  const { data: urgentTasks, isLoading: tasksLoading } = useQuery({
+  const { data: urgentTasks = [], isLoading: tasksLoading } = useQuery({
     queryKey: ['/api/followups/urgent'],
   });
 
-  const { data: customers } = useQuery({
+  const { data: customers = [] } = useQuery({
     queryKey: ['/api/customers'],
   });
 
-  const { data: leads } = useQuery({
+  const { data: leads = [] } = useQuery({
     queryKey: ['/api/leads'],
   });
 
   // Form states
   const [orderForm, setOrderForm] = useState({
     customerId: '',
+    originCompany: '',
+    originAddress: '',
     originCity: '',
     originState: '',
+    originZipCode: '',
+    destinationCompany: '',
+    destinationAddress: '',
     destinationCity: '',
     destinationState: '',
+    destinationZipCode: '',
     pickupDate: '',
     customerRate: '',
     weight: '',
@@ -62,11 +68,15 @@ export default function Dashboard() {
   });
 
   const [leadForm, setLeadForm] = useState({
-    company: '',
-    contactName: '',
+    companyName: '',
+    contactPerson: '',
     phone: '',
     email: '',
-    source: 'Website',
+    originCity: '',
+    originState: '',
+    destinationCity: '',
+    destinationState: '',
+    equipmentType: '',
     notes: ''
   });
 
@@ -77,9 +87,10 @@ export default function Dashboard() {
     destinationCity: '',
     destinationState: '',
     pickupDate: '',
-    rate: '',
+    quotedRate: '',
     weight: '',
     commodity: '',
+    equipmentType: 'Dry Van',
     validUntil: ''
   });
 
@@ -107,10 +118,16 @@ export default function Dashboard() {
       setNewOrderOpen(false);
       setOrderForm({
         customerId: '',
+        originCompany: '',
+        originAddress: '',
         originCity: '',
         originState: '',
+        originZipCode: '',
+        destinationCompany: '',
+        destinationAddress: '',
         destinationCity: '',
         destinationState: '',
+        destinationZipCode: '',
         pickupDate: '',
         customerRate: '',
         weight: '',
@@ -133,11 +150,15 @@ export default function Dashboard() {
       queryClient.invalidateQueries({ queryKey: ['/api/leads'] });
       setNewLeadOpen(false);
       setLeadForm({
-        company: '',
-        contactName: '',
+        companyName: '',
+        contactPerson: '',
         phone: '',
         email: '',
-        source: 'Website',
+        originCity: '',
+        originState: '',
+        destinationCity: '',
+        destinationState: '',
+        equipmentType: '',
         notes: ''
       });
       toast({ title: "Success", description: "Lead created successfully" });
@@ -162,9 +183,10 @@ export default function Dashboard() {
         destinationCity: '',
         destinationState: '',
         pickupDate: '',
-        rate: '',
+        quotedRate: '',
         weight: '',
         commodity: '',
+        equipmentType: 'Dry Van',
         validUntil: ''
       });
       toast({ title: "Success", description: "Quote created successfully" });
@@ -268,9 +290,9 @@ export default function Dashboard() {
                         <SelectValue placeholder="Select customer" />
                       </SelectTrigger>
                       <SelectContent>
-                        {customers && customers.map((customer: any) => (
+                        {Array.isArray(customers) && customers.map((customer: any) => (
                           <SelectItem key={customer.id} value={customer.id.toString()}>
-                            {customer.company}
+                            {customer.companyName || customer.company}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -290,59 +312,134 @@ export default function Dashboard() {
                       </SelectContent>
                     </Select>
                   </div>
+                  
+                  {/* Origin Information */}
+                  <div className="space-y-2 col-span-2">
+                    <Label className="text-base font-semibold">Origin Details</Label>
+                  </div>
                   <div className="space-y-2">
-                    <Label htmlFor="originCity">Origin City</Label>
+                    <Label htmlFor="originCompany">Origin Company</Label>
+                    <Input
+                      value={orderForm.originCompany}
+                      onChange={(e) => setOrderForm({...orderForm, originCompany: e.target.value})}
+                      placeholder="ABC Warehouse"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="originAddress">Origin Address *</Label>
+                    <Input
+                      value={orderForm.originAddress}
+                      onChange={(e) => setOrderForm({...orderForm, originAddress: e.target.value})}
+                      placeholder="123 Industrial Blvd"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="originCity">Origin City *</Label>
                     <Input
                       value={orderForm.originCity}
                       onChange={(e) => setOrderForm({...orderForm, originCity: e.target.value})}
                       placeholder="Los Angeles"
+                      required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="originState">Origin State</Label>
+                    <Label htmlFor="originState">Origin State *</Label>
                     <Input
                       value={orderForm.originState}
                       onChange={(e) => setOrderForm({...orderForm, originState: e.target.value})}
                       placeholder="CA"
+                      required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="destinationCity">Destination City</Label>
+                    <Label htmlFor="originZipCode">Origin ZIP Code *</Label>
+                    <Input
+                      value={orderForm.originZipCode}
+                      onChange={(e) => setOrderForm({...orderForm, originZipCode: e.target.value})}
+                      placeholder="90210"
+                      required
+                    />
+                  </div>
+                  
+                  {/* Destination Information */}
+                  <div className="space-y-2 col-span-2">
+                    <Label className="text-base font-semibold">Destination Details</Label>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="destinationCompany">Destination Company</Label>
+                    <Input
+                      value={orderForm.destinationCompany}
+                      onChange={(e) => setOrderForm({...orderForm, destinationCompany: e.target.value})}
+                      placeholder="XYZ Distribution"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="destinationAddress">Destination Address *</Label>
+                    <Input
+                      value={orderForm.destinationAddress}
+                      onChange={(e) => setOrderForm({...orderForm, destinationAddress: e.target.value})}
+                      placeholder="456 Commerce St"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="destinationCity">Destination City *</Label>
                     <Input
                       value={orderForm.destinationCity}
                       onChange={(e) => setOrderForm({...orderForm, destinationCity: e.target.value})}
                       placeholder="Chicago"
+                      required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="destinationState">Destination State</Label>
+                    <Label htmlFor="destinationState">Destination State *</Label>
                     <Input
                       value={orderForm.destinationState}
                       onChange={(e) => setOrderForm({...orderForm, destinationState: e.target.value})}
                       placeholder="IL"
+                      required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="pickupDate">Pickup Date</Label>
+                    <Label htmlFor="destinationZipCode">Destination ZIP Code *</Label>
+                    <Input
+                      value={orderForm.destinationZipCode}
+                      onChange={(e) => setOrderForm({...orderForm, destinationZipCode: e.target.value})}
+                      placeholder="60601"
+                      required
+                    />
+                  </div>
+                  
+                  {/* Order Details */}
+                  <div className="space-y-2 col-span-2">
+                    <Label className="text-base font-semibold">Order Details</Label>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="pickupDate">Pickup Date *</Label>
                     <Input
                       type="date"
                       value={orderForm.pickupDate}
                       onChange={(e) => setOrderForm({...orderForm, pickupDate: e.target.value})}
+                      required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="customerRate">Customer Rate ($)</Label>
+                    <Label htmlFor="customerRate">Customer Rate ($) *</Label>
                     <Input
                       type="number"
+                      step="0.01"
                       value={orderForm.customerRate}
                       onChange={(e) => setOrderForm({...orderForm, customerRate: e.target.value})}
-                      placeholder="2500"
+                      placeholder="2500.00"
+                      required
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="weight">Weight (lbs)</Label>
                     <Input
                       type="number"
+                      step="0.01"
                       value={orderForm.weight}
                       onChange={(e) => setOrderForm({...orderForm, weight: e.target.value})}
                       placeholder="45000"
@@ -373,7 +470,7 @@ export default function Dashboard() {
             <div className="relative">
               <Button variant="ghost" size="sm" className="p-2">
                 <Bell className="w-5 h-5 text-gray-400" />
-                {urgentTasks && urgentTasks.length > 0 && (
+                {Array.isArray(urgentTasks) && urgentTasks.length > 0 && (
                   <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
                 )}
               </Button>
@@ -393,7 +490,7 @@ export default function Dashboard() {
                   <div>
                     <p className="text-sm font-medium text-gray-600">Active Orders</p>
                     <p className="text-3xl font-bold text-gray-900">
-                      {statsLoading ? '...' : stats?.activeOrders || 0}
+                      {statsLoading ? '...' : (stats as any)?.activeOrders || 0}
                     </p>
                   </div>
                   <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -413,7 +510,7 @@ export default function Dashboard() {
                   <div>
                     <p className="text-sm font-medium text-gray-600">In Transit</p>
                     <p className="text-3xl font-bold text-gray-900">
-                      {statsLoading ? '...' : stats?.inTransit || 0}
+                      {statsLoading ? '...' : (stats as any)?.inTransit || 0}
                     </p>
                   </div>
                   <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -433,7 +530,7 @@ export default function Dashboard() {
                   <div>
                     <p className="text-sm font-medium text-gray-600">Pending Quotes</p>
                     <p className="text-3xl font-bold text-gray-900">
-                      {statsLoading ? '...' : stats?.pendingQuotes || 0}
+                      {statsLoading ? '...' : (stats as any)?.pendingQuotes || 0}
                     </p>
                   </div>
                   <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
@@ -453,7 +550,7 @@ export default function Dashboard() {
                   <div>
                     <p className="text-sm font-medium text-gray-600">Revenue MTD</p>
                     <p className="text-3xl font-bold text-gray-900">
-                      {statsLoading ? '...' : formatCurrency(stats?.revenue || 0)}
+                      {statsLoading ? '...' : formatCurrency((stats as any)?.revenue || 0)}
                     </p>
                   </div>
                   <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
@@ -484,7 +581,7 @@ export default function Dashboard() {
                 <CardContent>
                   {ordersLoading ? (
                     <div className="text-center py-8 text-gray-500">Loading orders...</div>
-                  ) : !orders || orders.length === 0 ? (
+                  ) : !Array.isArray(orders) || orders.length === 0 ? (
                     <div className="text-center py-8 text-gray-500">
                       No orders found. Create your first order to get started.
                     </div>
@@ -501,7 +598,7 @@ export default function Dashboard() {
                           </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                          {orders.slice(0, 5).map((order: any) => (
+                          {Array.isArray(orders) && orders.slice(0, 5).map((order: any) => (
                             <tr key={order.id} className="hover:bg-gray-50">
                               <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                 {order.orderNumber}
@@ -540,13 +637,13 @@ export default function Dashboard() {
                 <CardContent>
                   {tasksLoading ? (
                     <div className="text-center py-4 text-gray-500">Loading tasks...</div>
-                  ) : !urgentTasks || urgentTasks.length === 0 ? (
+                  ) : !Array.isArray(urgentTasks) || urgentTasks.length === 0 ? (
                     <div className="text-center py-4 text-gray-500">
                       No urgent tasks at the moment.
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {urgentTasks.slice(0, 3).map((task: any) => (
+                      {Array.isArray(urgentTasks) && urgentTasks.slice(0, 3).map((task: any) => (
                         <div key={task.id} className="flex items-start space-x-3">
                           <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
                             task.priority === 'urgent' ? 'bg-red-500' : 
@@ -588,50 +685,85 @@ export default function Dashboard() {
                         </DialogHeader>
                         <div className="space-y-4 py-4">
                           <div className="space-y-2">
-                            <Label htmlFor="company">Company Name</Label>
+                            <Label htmlFor="companyName">Company Name *</Label>
                             <Input
-                              value={leadForm.company}
-                              onChange={(e) => setLeadForm({...leadForm, company: e.target.value})}
+                              value={leadForm.companyName}
+                              onChange={(e) => setLeadForm({...leadForm, companyName: e.target.value})}
                               placeholder="ABC Company"
+                              required
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="contactName">Contact Name</Label>
+                            <Label htmlFor="contactPerson">Contact Person *</Label>
                             <Input
-                              value={leadForm.contactName}
-                              onChange={(e) => setLeadForm({...leadForm, contactName: e.target.value})}
+                              value={leadForm.contactPerson}
+                              onChange={(e) => setLeadForm({...leadForm, contactPerson: e.target.value})}
                               placeholder="John Smith"
+                              required
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="phone">Phone</Label>
+                            <Label htmlFor="phone">Phone *</Label>
                             <Input
                               value={leadForm.phone}
                               onChange={(e) => setLeadForm({...leadForm, phone: e.target.value})}
                               placeholder="(555) 123-4567"
+                              required
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">Email *</Label>
                             <Input
                               type="email"
                               value={leadForm.email}
                               onChange={(e) => setLeadForm({...leadForm, email: e.target.value})}
                               placeholder="john@company.com"
+                              required
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="source">Lead Source</Label>
-                            <Select value={leadForm.source} onValueChange={(value) => setLeadForm({...leadForm, source: value})}>
+                            <Label htmlFor="originCity">Origin City</Label>
+                            <Input
+                              value={leadForm.originCity}
+                              onChange={(e) => setLeadForm({...leadForm, originCity: e.target.value})}
+                              placeholder="Los Angeles"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="originState">Origin State</Label>
+                            <Input
+                              value={leadForm.originState}
+                              onChange={(e) => setLeadForm({...leadForm, originState: e.target.value})}
+                              placeholder="CA"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="destinationCity">Destination City</Label>
+                            <Input
+                              value={leadForm.destinationCity}
+                              onChange={(e) => setLeadForm({...leadForm, destinationCity: e.target.value})}
+                              placeholder="Chicago"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="destinationState">Destination State</Label>
+                            <Input
+                              value={leadForm.destinationState}
+                              onChange={(e) => setLeadForm({...leadForm, destinationState: e.target.value})}
+                              placeholder="IL"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="equipmentType">Equipment Type</Label>
+                            <Select value={leadForm.equipmentType} onValueChange={(value) => setLeadForm({...leadForm, equipmentType: value})}>
                               <SelectTrigger>
-                                <SelectValue />
+                                <SelectValue placeholder="Select equipment type" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="Website">Website</SelectItem>
-                                <SelectItem value="Phone">Phone</SelectItem>
-                                <SelectItem value="Email">Email</SelectItem>
-                                <SelectItem value="Referral">Referral</SelectItem>
-                                <SelectItem value="Trade Show">Trade Show</SelectItem>
+                                <SelectItem value="Dry Van">Dry Van</SelectItem>
+                                <SelectItem value="Refrigerated">Refrigerated</SelectItem>
+                                <SelectItem value="Flatbed">Flatbed</SelectItem>
+                                <SelectItem value="Step Deck">Step Deck</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -681,7 +813,7 @@ export default function Dashboard() {
                                 <SelectValue placeholder="Select lead" />
                               </SelectTrigger>
                               <SelectContent>
-                                {leads && leads.map((lead: any) => (
+                                {Array.isArray(leads) && leads.map((lead: any) => (
                                   <SelectItem key={lead.id} value={lead.id.toString()}>
                                     {lead.companyName || lead.company}
                                   </SelectItem>
@@ -690,13 +822,29 @@ export default function Dashboard() {
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="rate">Rate ($)</Label>
+                            <Label htmlFor="quotedRate">Quoted Rate ($) *</Label>
                             <Input
                               type="number"
-                              value={quoteForm.rate}
-                              onChange={(e) => setQuoteForm({...quoteForm, rate: e.target.value})}
-                              placeholder="2500"
+                              step="0.01"
+                              value={quoteForm.quotedRate}
+                              onChange={(e) => setQuoteForm({...quoteForm, quotedRate: e.target.value})}
+                              placeholder="2500.00"
+                              required
                             />
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="equipmentType">Equipment Type *</Label>
+                            <Select value={quoteForm.equipmentType} onValueChange={(value) => setQuoteForm({...quoteForm, equipmentType: value})}>
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Dry Van">Dry Van</SelectItem>
+                                <SelectItem value="Refrigerated">Refrigerated</SelectItem>
+                                <SelectItem value="Flatbed">Flatbed</SelectItem>
+                                <SelectItem value="Step Deck">Step Deck</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </div>
                           <div className="space-y-2">
                             <Label htmlFor="originCity">Origin City</Label>
