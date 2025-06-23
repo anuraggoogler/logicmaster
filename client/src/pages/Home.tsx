@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "./hooks/use-auth";
 import { Route, Switch, Link, useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { getUserPermissions, getRoleDisplayName, getRoleBadgeColor } from "@/lib/acl";
+import { Button } from "./components/ui/button";
+import { Card, CardContent } from "./components/ui/card";
+import { ThemeToggle } from "./components/ThemeToggle";
+import { getUserPermissions, getRoleDisplayName, getRoleBadgeColor } from "./lib/acl";
 import { 
   LayoutDashboard, 
   Users, 
@@ -18,15 +18,15 @@ import {
   Menu,
   X
 } from "lucide-react";
-import Dashboard from "@/components/Dashboard";
-import LeadManagement from "@/components/LeadManagement";
-import QuoteManagement from "@/components/QuoteManagement";
-import CustomerList from "@/components/CustomerList";
-import CarrierList from "@/components/CarrierList";
-import OrderList from "@/components/OrderList";
-import DispatchList from "@/components/DispatchList";
-import Invoices from "@/components/Invoices";
-import FollowUp from "@/components/FollowUp";
+import Dashboard from "./components/Dashboard";
+import LeadManagement from "./components/LeadManagement";
+import QuoteManagement from "./components/QuoteManagement";
+import CustomerList from "./components/CustomerList";
+import CarrierList from "./components/CarrierList";
+import OrderList from "./components/OrderList";
+import DispatchList from "./components/DispatchList";
+import Invoices from "./components/Invoices";
+import FollowUp from "./components/FollowUp";
 
 export default function Home() {
   const { user, logoutMutation } = useAuth();

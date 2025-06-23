@@ -1,4 +1,4 @@
-import { User } from "@/types/schema";
+import { User } from "./types/schema";
 
 export type UserRole = "admin" | "broker" | "user";
 

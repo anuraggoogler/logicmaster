@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import ProfileModal from "@/components/ProfileModal";
+import { useAuth } from "./hooks/use-auth";
+import { Button } from "./components/ui/button";
+import { Separator } from "./components/ui/separator";
+import { ThemeToggle } from "./components/ThemeToggle";
+import ProfileModal from "./components/ProfileModal";
 import { 
   Truck, 
   BarChart3, 

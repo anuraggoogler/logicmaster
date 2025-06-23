@@ -1,19 +1,19 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "./components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "./components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/ui/select";
+import { Label } from "./components/ui/label";
+import { Badge } from "./components/ui/badge";
 import { Home, Settings, DollarSign, Palette, Globe } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from "./hooks/use-toast";
 import { Link } from "wouter";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ThemeToggle } from "./components/ThemeToggle";
 import { 
   SUPPORTED_CURRENCIES, 
   getCurrencySettings, 
   setCurrencySettings, 
   formatCurrency 
-} from "@/lib/currency";
+} from "./lib/currency";
 
 export default function SettingsPage() {
   const { toast } = useToast();

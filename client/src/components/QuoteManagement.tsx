@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "./lib/queryClient";
+import { Button } from "./components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
+import { Badge } from "./components/ui/badge";
+import { useToast } from "./hooks/use-toast";
 import { Plus, Edit, Trash2, FileText, Download, DollarSign, Calendar, Truck } from "lucide-react";
 import { motion } from "framer-motion";
 import AddQuoteModal from "./modals/AddQuoteModal";
 import EditQuoteModal from "./modals/EditQuoteModal";
 import DeleteConfirmModal from "./modals/DeleteConfirmModal";
-import type { Quote } from "@/types/schema";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import type { Quote } from "./types/schema";
+import { isUnauthorizedError } from "./lib/authUtils";
 
 export default function QuoteManagement() {
   const [showAddQuote, setShowAddQuote] = useState(false);
