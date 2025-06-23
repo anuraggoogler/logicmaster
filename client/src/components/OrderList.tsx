@@ -1,24 +1,94 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, TriangleAlert, Truck, Route, CheckCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Search, TriangleAlert, Truck, Route, CheckCircle, Edit, Trash2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import AddOrderModal from "./modals/AddOrderModal";
 
 export default function OrderList() {
   const [isAddOrderModalOpen, setIsAddOrderModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  console.log('OrderList - isAddOrderModalOpen:', isAddOrderModalOpen);
+  const [editForm, setEditForm] = useState({
+    customerName: '',
+    originCity: '',
+    originState: '',
+    destinationCity: '',
+    destinationState: '',
+    equipmentType: '',
+    rate: '',
+    pickupDate: '',
+    deliveryDate: ''
+  });
 
-  const { data: orders, isLoading } = useQuery({
+  const { data: orders = [], isLoading } = useQuery({
     queryKey: ['/api/orders'],
   });
 
-  const filteredOrders = orders?.filter((order: any) => {
+  const updateOrderMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest('PUT', `/api/orders/${data.id}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+      setEditModalOpen(false);
+      toast({ title: "Success", description: "Order updated successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteOrderMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest('DELETE', `/api/orders/${id}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+      toast({ title: "Success", description: "Order deleted successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleEditOrder = (order: any) => {
+    setSelectedOrder(order);
+    setEditForm({
+      customerName: order.customerName || '',
+      originCity: order.originCity || '',
+      originState: order.originState || '',
+      destinationCity: order.destinationCity || '',
+      destinationState: order.destinationState || '',
+      equipmentType: order.equipmentType || '',
+      rate: order.rate || '',
+      pickupDate: order.pickupDate || '',
+      deliveryDate: order.deliveryDate || ''
+    });
+    setEditModalOpen(true);
+  };
+
+  const handleUpdateOrder = () => {
+    if (selectedOrder) {
+      updateOrderMutation.mutate({ id: selectedOrder.id, ...editForm });
+    }
+  };
+
+  const filteredOrders = Array.isArray(orders) ? orders.filter((order: any) => {
     const matchesSearch = 
       order.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -28,7 +98,7 @@ export default function OrderList() {
     const matchesStatus = statusFilter === "all" || order.status === statusFilter;
     
     return matchesSearch && matchesStatus;
-  }) || [];
+  }) : [];
 
   // Calculate statistics
   const orderStats = {
@@ -236,14 +306,22 @@ export default function OrderList() {
                             {formatCurrency(order.customerRate)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                            <Button variant="link" className="text-primary hover:text-blue-700 p-0">
-                              View
-                            </Button>
-                            <Button variant="link" className="text-gray-400 hover:text-gray-600 p-0">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEditOrder(order)}
+                            >
+                              <Edit className="w-3 h-3 mr-1" />
                               Edit
                             </Button>
-                            <Button variant="link" className="text-green-600 hover:text-green-700 p-0">
-                              Dispatch
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => deleteOrderMutation.mutate(order.id)}
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-3 h-3 mr-1" />
+                              Delete
                             </Button>
                           </td>
                         </tr>
@@ -261,6 +339,77 @@ export default function OrderList() {
         open={isAddOrderModalOpen}
         onOpenChange={setIsAddOrderModalOpen}
       />
+
+      {/* Edit Order Modal */}
+      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Order</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="customerName">Customer Name *</Label>
+              <Input
+                value={editForm.customerName}
+                onChange={(e) => setEditForm({...editForm, customerName: e.target.value})}
+                placeholder="ABC Company"
+                required
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-2">
+                <Label htmlFor="originCity">Origin City *</Label>
+                <Input
+                  value={editForm.originCity}
+                  onChange={(e) => setEditForm({...editForm, originCity: e.target.value})}
+                  placeholder="Chicago"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="originState">Origin State *</Label>
+                <Input
+                  value={editForm.originState}
+                  onChange={(e) => setEditForm({...editForm, originState: e.target.value})}
+                  placeholder="IL"
+                  required
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-2">
+                <Label htmlFor="destinationCity">Destination City *</Label>
+                <Input
+                  value={editForm.destinationCity}
+                  onChange={(e) => setEditForm({...editForm, destinationCity: e.target.value})}
+                  placeholder="Denver"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="destinationState">Destination State *</Label>
+                <Input
+                  value={editForm.destinationState}
+                  onChange={(e) => setEditForm({...editForm, destinationState: e.target.value})}
+                  placeholder="CO"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end space-x-2">
+            <Button variant="outline" onClick={() => setEditModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleUpdateOrder}
+              disabled={updateOrderMutation.isPending}
+            >
+              {updateOrderMutation.isPending ? 'Updating...' : 'Update Order'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

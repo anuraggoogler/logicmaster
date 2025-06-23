@@ -8,6 +8,13 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import AuthPage from "@/pages/auth-page";
 import UserManagement from "@/pages/UserManagement";
+import LeadsQuotes from "@/components/LeadsQuotes";
+import CustomerList from "@/components/CustomerList";
+import CarrierList from "@/components/CarrierList";
+import OrderList from "@/components/OrderList";
+import DispatchList from "@/components/DispatchList";
+import Invoices from "@/components/Invoices";
+import FollowUp from "@/components/FollowUp";
 import { ThemeProvider } from "next-themes";
 
 function Router() {
@@ -36,13 +43,13 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
-          <Route path="/leads-quotes" component={Home} />
-          <Route path="/customers" component={Home} />
-          <Route path="/carriers" component={Home} />
-          <Route path="/orders" component={Home} />
-          <Route path="/dispatches" component={Home} />
-          <Route path="/invoices" component={Home} />
-          <Route path="/followups" component={Home} />
+          <Route path="/leads-quotes" component={LeadsQuotes} />
+          <Route path="/customers" component={CustomerList} />
+          <Route path="/carriers" component={CarrierList} />
+          <Route path="/orders" component={OrderList} />
+          <Route path="/dispatches" component={DispatchList} />
+          <Route path="/invoices" component={Invoices} />
+          <Route path="/followups" component={FollowUp} />
           <Route path="/users" component={UserManagement} />
         </>
       )}

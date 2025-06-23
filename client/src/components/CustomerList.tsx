@@ -1,22 +1,96 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Search, Edit, Trash2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import AddCustomerModal from "./modals/AddCustomerModal";
 
 export default function CustomerList() {
   const [isAddCustomerModalOpen, setIsAddCustomerModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const { data: customers, isLoading } = useQuery({
+  const [editForm, setEditForm] = useState({
+    companyName: '',
+    contactPerson: '',
+    phone: '',
+    email: '',
+    address: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    creditLimit: '',
+    paymentTerms: ''
+  });
+
+  const { data: customers = [], isLoading } = useQuery({
     queryKey: ['/api/customers'],
   });
 
-  const filteredCustomers = customers?.filter((customer: any) => {
+  const updateCustomerMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest('PUT', `/api/customers/${data.id}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/customers'] });
+      setEditModalOpen(false);
+      toast({ title: "Success", description: "Customer updated successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteCustomerMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest('DELETE', `/api/customers/${id}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/customers'] });
+      toast({ title: "Success", description: "Customer deleted successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleEditCustomer = (customer: any) => {
+    setSelectedCustomer(customer);
+    setEditForm({
+      companyName: customer.companyName || '',
+      contactPerson: customer.contactPerson || '',
+      phone: customer.phone || '',
+      email: customer.email || '',
+      address: customer.address || '',
+      city: customer.city || '',
+      state: customer.state || '',
+      zipCode: customer.zipCode || '',
+      creditLimit: customer.creditLimit || '',
+      paymentTerms: customer.paymentTerms || ''
+    });
+    setEditModalOpen(true);
+  };
+
+  const handleUpdateCustomer = () => {
+    if (selectedCustomer) {
+      updateCustomerMutation.mutate({ id: selectedCustomer.id, ...editForm });
+    }
+  };
+
+  const filteredCustomers = Array.isArray(customers) ? customers.filter((customer: any) => {
     const matchesSearch = 
       customer.companyName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       customer.contactPerson?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -27,7 +101,7 @@ export default function CustomerList() {
       (statusFilter === "inactive" && !customer.isActive);
     
     return matchesSearch && matchesStatus;
-  }) || [];
+  }) : [];
 
   const formatCurrency = (amount: string | number) => {
     const num = typeof amount === 'string' ? parseFloat(amount) : amount;
@@ -155,14 +229,22 @@ export default function CustomerList() {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                            <Button variant="link" className="text-primary hover:text-blue-700 p-0">
-                              View
-                            </Button>
-                            <Button variant="link" className="text-gray-400 hover:text-gray-600 p-0">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEditCustomer(customer)}
+                            >
+                              <Edit className="w-3 h-3 mr-1" />
                               Edit
                             </Button>
-                            <Button variant="link" className="text-green-600 hover:text-green-700 p-0">
-                              Orders
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => deleteCustomerMutation.mutate(customer.id)}
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-3 h-3 mr-1" />
+                              Delete
                             </Button>
                           </td>
                         </tr>
@@ -180,6 +262,65 @@ export default function CustomerList() {
         open={isAddCustomerModalOpen}
         onOpenChange={setIsAddCustomerModalOpen}
       />
+
+      {/* Edit Customer Modal */}
+      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Customer</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="companyName">Company Name *</Label>
+              <Input
+                value={editForm.companyName}
+                onChange={(e) => setEditForm({...editForm, companyName: e.target.value})}
+                placeholder="ABC Company"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="contactPerson">Contact Person *</Label>
+              <Input
+                value={editForm.contactPerson}
+                onChange={(e) => setEditForm({...editForm, contactPerson: e.target.value})}
+                placeholder="John Smith"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone *</Label>
+              <Input
+                value={editForm.phone}
+                onChange={(e) => setEditForm({...editForm, phone: e.target.value})}
+                placeholder="(555) 123-4567"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email *</Label>
+              <Input
+                type="email"
+                value={editForm.email}
+                onChange={(e) => setEditForm({...editForm, email: e.target.value})}
+                placeholder="john@company.com"
+                required
+              />
+            </div>
+          </div>
+          <div className="flex justify-end space-x-2">
+            <Button variant="outline" onClick={() => setEditModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleUpdateCustomer}
+              disabled={updateCustomerMutation.isPending}
+            >
+              {updateCustomerMutation.isPending ? 'Updating...' : 'Update Customer'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

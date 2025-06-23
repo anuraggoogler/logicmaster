@@ -123,19 +123,7 @@ export default function AuthPage() {
             {loginMutation.isPending ? 'Signing in...' : 'Sign In'}
           </button>
           
-          <div style={{ 
-            textAlign: 'center', 
-            fontSize: '14px', 
-            color: '#6b7280',
-            marginTop: '16px',
-            padding: '12px',
-            backgroundColor: '#f3f4f6',
-            borderRadius: '4px'
-          }}>
-            <strong>Default credentials:</strong><br />
-            Username: <code>admin</code><br />
-            Password: <code>admin</code>
-          </div>
+
         </form>
       </div>
     </div>
