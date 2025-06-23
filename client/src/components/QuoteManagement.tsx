@@ -10,7 +10,7 @@ import { motion } from "framer-motion";
 import AddQuoteModal from "./modals/AddQuoteModal";
 import EditQuoteModal from "./modals/EditQuoteModal";
 import DeleteConfirmModal from "./modals/DeleteConfirmModal";
-import type { Quote } from "@shared/schema";
+import type { Quote } from "@/types/schema";
 import { isUnauthorizedError } from "@/lib/authUtils";
 
 export default function QuoteManagement() {

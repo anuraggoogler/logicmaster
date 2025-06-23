@@ -15,10 +15,11 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - **Build Tool**: Vite for development and production builds
 
 ### Backend Architecture
-- **Runtime**: Node.js with Express.js framework
-- **Language**: TypeScript with ES modules
-- **API**: RESTful API design with session-based authentication
-- **Middleware**: Custom logging, error handling, and authentication middleware
+- **Primary Backend**: Go with Gin framework for all API endpoints
+- **Proxy Layer**: Node.js Express server for workflow compatibility
+- **Language**: Go for backend logic, TypeScript for proxy layer
+- **API**: RESTful API design with JSON responses
+- **Database**: Direct GORM integration with PostgreSQL
 
 ### Data Storage Solutions
 - **Database**: PostgreSQL with Neon serverless connection
@@ -119,6 +120,7 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - June 23, 2025: **CRITICAL FIXES**: Implemented real PDF generation with gofpdf library, fixed delete cascade issues
 - June 23, 2025: **BACKEND SWITCH**: Completed transition from Node.js to Go backend with proper PDF generation
 - June 23, 2025: **PLATFORM READY**: Production-ready freight brokerage platform with complete CRUD operations and workflow automation
+- June 23, 2025: **ARCHITECTURE TRANSITION**: Migrated from Node.js/Express to Go/Gin backend with hybrid proxy layer for Replit workflow compatibility
 
 ## Changelog
 - June 16, 2025. Initial setup

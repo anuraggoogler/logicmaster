@@ -11,7 +11,7 @@ import AddLeadModal from "./modals/AddLeadModal";
 import AddQuoteModal from "./modals/AddQuoteModal";
 import EditQuoteModal from "./modals/EditQuoteModal";
 import DeleteConfirmModal from "./modals/DeleteConfirmModal";
-import type { Lead, Quote } from "@shared/schema";
+import type { Lead, Quote } from "@/types/schema";
 import { isUnauthorizedError } from "@/lib/authUtils";
 
 export default function ImprovedLeadsQuotes() {

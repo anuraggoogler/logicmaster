@@ -9,7 +9,7 @@ import { Plus, Edit, Trash2, Phone, Mail, Building } from "lucide-react";
 import { motion } from "framer-motion";
 import AddLeadModal from "./modals/AddLeadModal";
 import DeleteConfirmModal from "./modals/DeleteConfirmModal";
-import type { Lead } from "@shared/schema";
+import type { Lead } from "@/types/schema";
 import { isUnauthorizedError } from "@/lib/authUtils";
 
 export default function LeadManagement() {

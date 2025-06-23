@@ -2,7 +2,6 @@ package main
 
 import (
         "log"
-        "os"
 
         "everflown-logistics/database"
         "everflown-logistics/handlers"
@@ -19,8 +18,6 @@ func main() {
 
         // Connect to database
         database.Connect()
-        database.Migrate()
-        database.SeedData()
 
         // Set up Gin router
         r := gin.Default()
@@ -37,7 +34,13 @@ func main() {
         api := r.Group("/api")
         {
                 // Auth routes
-                api.GET("/auth/user", handlers.GetCurrentUser)
+                api.GET("/user", handlers.GetCurrentUser)
+                api.POST("/login", handlers.Login)
+                api.POST("/register", handlers.Register)
+                api.POST("/logout", handlers.Logout)
+                api.GET("/users", handlers.GetUsers)
+                api.PUT("/users/:id", handlers.UpdateUser)
+                api.DELETE("/users/:id", handlers.DeleteUser)
 
                 // Dashboard routes
                 api.GET("/dashboard/stats", handlers.GetDashboardStats)
@@ -102,11 +105,8 @@ func main() {
                 c.JSON(200, gin.H{"status": "ok", "message": "Go backend is running"})
         })
 
-        // Get port from environment or default to 8080
-        port := os.Getenv("PORT")
-        if port == "" {
-                port = "8080"
-        }
+        // Use port 8080 for Go backend (Node.js proxy uses 5000)
+        port := "8080"
 
         log.Printf("Go backend server starting on port %s", port)
         if err := r.Run(":" + port); err != nil {

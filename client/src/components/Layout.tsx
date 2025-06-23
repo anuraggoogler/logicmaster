@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import ProfileModal from "@/components/ProfileModal";
 import { 
   Truck, 
   BarChart3, 
@@ -15,7 +16,8 @@ import {
   File, 
   Bell,
   Settings,
-  LogOut
+  LogOut,
+  User
 } from "lucide-react";
 import Dashboard from "./Dashboard";
 import LeadsQuotes from "./LeadsQuotes";
@@ -43,8 +45,9 @@ const navigationItems = [
 ];
 
 export default function Layout() {
-  const { user } = useAuth();
+  const { user, logoutMutation } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [showProfileModal, setShowProfileModal] = useState(false);
   const permissions = getUserPermissions(user);
   
   // Filter navigation items based on user permissions
@@ -103,18 +106,26 @@ export default function Layout() {
         {/* User Profile */}
         <div className="p-4 border-t border-gray-200 dark:border-gray-700">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center">
-              <span className="text-gray-600 dark:text-gray-300 text-sm font-medium">
+            <button
+              onClick={() => setShowProfileModal(true)}
+              className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors"
+            >
+              <span className="text-white text-sm font-medium">
                 {(user as any)?.firstName?.charAt(0) || (user as any)?.email?.charAt(0) || 'U'}
               </span>
-            </div>
+            </button>
             <div className="flex-1">
-              <p className="text-sm font-medium text-gray-900 dark:text-white">
-                {(user as any)?.firstName && (user as any)?.lastName 
-                  ? `${(user as any).firstName} ${(user as any).lastName}` 
-                  : (user as any)?.email || 'User'
-                }
-              </p>
+              <button
+                onClick={() => setShowProfileModal(true)}
+                className="text-left hover:bg-gray-50 dark:hover:bg-gray-700 p-1 rounded transition-colors"
+              >
+                <p className="text-sm font-medium text-gray-900 dark:text-white">
+                  {(user as any)?.firstName && (user as any)?.lastName 
+                    ? `${(user as any).firstName} ${(user as any).lastName}` 
+                    : (user as any)?.email || 'User'
+                  }
+                </p>
+              </button>
               <p className="text-xs text-gray-500 dark:text-gray-400">{(user as any)?.role || 'Admin'}</p>
             </div>
             <Button
@@ -133,6 +144,12 @@ export default function Layout() {
       <div className="flex-1 flex flex-col overflow-hidden">
         <ActiveComponent />
       </div>
+
+      {/* Profile Modal */}
+      <ProfileModal 
+        open={showProfileModal} 
+        onOpenChange={setShowProfileModal} 
+      />
     </div>
   );
 }

@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import type { Quote } from "@shared/schema";
+import type { Quote } from "@/types/schema";
 import { isUnauthorizedError } from "@/lib/authUtils";
 
 interface EditQuoteModalProps {
