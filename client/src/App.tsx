@@ -8,6 +8,11 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import AuthPage from "@/pages/auth-page";
 import UserManagement from "@/pages/UserManagement";
+import ProfilePage from "@/pages/ProfilePage";
+import LeadsPage from "@/pages/LeadsPage";
+import QuotesPage from "@/pages/QuotesPage";
+import InvoicesPage from "@/pages/InvoicesPage";
+import SettingsPage from "@/pages/SettingsPage";
 import LeadsQuotes from "@/components/LeadsQuotes";
 import CustomerList from "@/components/CustomerList";
 import CarrierList from "@/components/CarrierList";
@@ -43,16 +48,18 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
-          <Route path="/leads" component={LeadsQuotes} />
-          <Route path="/quotes" component={LeadsQuotes} />
+          <Route path="/leads" component={LeadsPage} />
+          <Route path="/quotes" component={QuotesPage} />
           <Route path="/leads-quotes" component={LeadsQuotes} />
           <Route path="/customers" component={CustomerList} />
           <Route path="/carriers" component={CarrierList} />
           <Route path="/orders" component={OrderList} />
           <Route path="/dispatches" component={DispatchList} />
-          <Route path="/invoices" component={Invoices} />
+          <Route path="/invoices" component={InvoicesPage} />
           <Route path="/followups" component={FollowUp} />
           <Route path="/users" component={UserManagement} />
+          <Route path="/profile" component={ProfilePage} />
+          <Route path="/settings" component={SettingsPage} />
         </>
       )}
       <Route component={NotFound} />

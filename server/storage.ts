@@ -269,15 +269,23 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateOrder(id: number, order: Partial<InsertOrder>): Promise<Order> {
+    // Clean empty date strings to prevent database errors
+    const cleanOrder = { ...order };
+    if (cleanOrder.pickupDate === '') cleanOrder.pickupDate = null as any;
+    if (cleanOrder.deliveryDate === '') cleanOrder.deliveryDate = null as any;
+    
     const [updatedOrder] = await db
       .update(orders)
-      .set({ ...order, updatedAt: new Date() })
+      .set({ ...cleanOrder, updatedAt: new Date() })
       .where(eq(orders.id, id))
       .returning();
     return updatedOrder;
   }
 
   async deleteOrder(id: number): Promise<void> {
+    // First delete any related dispatches
+    await db.delete(dispatches).where(eq(dispatches.orderId, id));
+    // Then delete the order
     await db.delete(orders).where(eq(orders.id, id));
   }
 

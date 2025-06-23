@@ -426,6 +426,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/users/:id/password", isAuthenticated, async (req, res) => {
+    try {
+      const id = req.params.id;
+      const { currentPassword, newPassword } = req.body;
+      
+      // Get current user to verify password
+      const user = await storage.getUser(id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Verify current password
+      const authModule = await import('./auth');
+      const isValidPassword = await authModule.comparePasswords(currentPassword, user.password);
+      if (!isValidPassword) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+      
+      // Hash new password and update
+      const hashedPassword = await hashPassword(newPassword);
+      await storage.updateUser(id, { password: hashedPassword });
+      
+      res.json({ message: "Password updated successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
+      res.status(500).json({ message: "Failed to change password" });
+    }
+  });
+
   app.delete("/api/users/:id", isAuthenticated, requireRole("admin"), async (req, res) => {
     try {
       const id = req.params.id;
