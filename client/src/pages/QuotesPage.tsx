@@ -71,7 +71,27 @@ export default function QuotesPage() {
 
   const updateQuoteMutation = useMutation({
     mutationFn: async (data: any) => {
-      const res = await apiRequest('PUT', `/api/quotes/${data.id}`, data);
+      // Clean numeric fields - convert empty strings to proper values
+      const cleanedData = { ...data };
+      
+      // Handle quotedRate - required field, convert to number
+      if (cleanedData.quotedRate === '' || cleanedData.quotedRate === null) {
+        cleanedData.quotedRate = '0';
+      } else if (typeof cleanedData.quotedRate === 'number') {
+        cleanedData.quotedRate = cleanedData.quotedRate.toString();
+      }
+      
+      // Handle optional numeric fields - remove if empty
+      if (cleanedData.weight === '' || cleanedData.weight === null || cleanedData.weight === undefined) {
+        delete cleanedData.weight;
+      }
+      
+      if (cleanedData.distance === '' || cleanedData.distance === null || cleanedData.distance === undefined) {
+        delete cleanedData.distance;
+      }
+      
+      console.log('Updating quote with cleaned data:', cleanedData);
+      const res = await apiRequest('PUT', `/api/quotes/${data.id}`, cleanedData);
       return res.json();
     },
     onSuccess: () => {
@@ -80,7 +100,12 @@ export default function QuotesPage() {
       toast({ title: "Success", description: "Quote updated successfully" });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      console.error('Quote update error:', error);
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to update quote", 
+        variant: "destructive" 
+      });
     },
   });
 

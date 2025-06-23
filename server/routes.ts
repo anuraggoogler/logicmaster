@@ -318,11 +318,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/quotes", isAuthenticated, async (req, res) => {
     try {
       const quoteData = insertQuoteSchema.parse(req.body);
-      const quote = await storage.createQuote(quoteData);
+      
+      // Clean up numeric fields - convert empty strings to null
+      const cleanedData = { ...quoteData };
+      
+      if (cleanedData.amount === '' || cleanedData.amount === undefined) {
+        delete cleanedData.amount;
+      }
+      if (cleanedData.distance === '' || cleanedData.distance === undefined) {
+        delete cleanedData.distance;
+      }
+      if (cleanedData.weight === '' || cleanedData.weight === undefined) {
+        delete cleanedData.weight;
+      }
+      
+      console.log(`[AUDIT] User ${(req as any).user?.username} creating quote:`, cleanedData);
+      const quote = await storage.createQuote(cleanedData);
       res.status(201).json(quote);
     } catch (error) {
       console.error("Error creating quote:", error);
-      res.status(400).json({ message: "Failed to create quote" });
+      res.status(400).json({ message: "Failed to create quote", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 
@@ -330,11 +345,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const quoteData = insertQuoteSchema.partial().parse(req.body);
-      const quote = await storage.updateQuote(id, quoteData);
+      
+      // Clean up numeric fields - convert empty strings to null
+      const cleanedData = { ...quoteData };
+      const numericFields = ['amount', 'distance', 'weight'];
+      
+      numericFields.forEach(field => {
+        if (cleanedData[field] === '' || cleanedData[field] === undefined) {
+          delete cleanedData[field];
+        }
+      });
+      
+      console.log(`[AUDIT] User ${(req as any).user?.username} updating quote ${id}:`, cleanedData);
+      const quote = await storage.updateQuote(id, cleanedData);
       res.json(quote);
     } catch (error) {
       console.error("Error updating quote:", error);
-      res.status(400).json({ message: "Failed to update quote" });
+      res.status(400).json({ message: "Failed to update quote", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 
