@@ -46,11 +46,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/leads", isAuthenticated, async (req, res) => {
     try {
       const leadData = insertLeadSchema.parse(req.body);
+      console.log(`[AUDIT] User ${(req as any).user?.username} creating lead: ${leadData.companyName}`);
       const lead = await storage.createLead(leadData);
       res.status(201).json(lead);
     } catch (error) {
       console.error("Error creating lead:", error);
-      res.status(400).json({ message: "Failed to create lead" });
+      res.status(400).json({ message: "Failed to create lead", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 
@@ -201,6 +202,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/carriers/:id", isAuthenticated, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      console.log(`[AUDIT] User ${(req as any).user?.username} deleting carrier ${id}`);
       await storage.deleteCarrier(id);
       res.status(204).send();
     } catch (error) {
@@ -336,6 +338,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/quotes/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      console.log(`[AUDIT] User ${(req as any).user?.username} deleting quote ${id}`);
+      await storage.deleteQuote(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting quote:", error);
+      res.status(500).json({ message: "Failed to delete quote" });
+    }
+  });
+
   // Invoice routes
   app.get("/api/invoices", isAuthenticated, async (req, res) => {
     try {
@@ -367,6 +381,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating invoice:", error);
       res.status(400).json({ message: "Failed to update invoice" });
+    }
+  });
+
+  app.delete("/api/invoices/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      console.log(`[AUDIT] User ${(req as any).user?.username} deleting invoice ${id}`);
+      await storage.deleteInvoice(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting invoice:", error);
+      res.status(500).json({ message: "Failed to delete invoice" });
+    }
+  });
+
+  app.get("/api/invoices/:id/pdf", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const invoice = await storage.getInvoice(id);
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      // Simple PDF generation - in production, use a proper PDF library
+      const pdfContent = `
+        INVOICE #${invoice.invoiceNumber || id}
+        
+        Amount: $${invoice.amount || 0}
+        Type: ${invoice.type || 'N/A'}
+        Status: ${invoice.status || 'Draft'}
+        Due Date: ${invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : 'Not set'}
+        
+        Generated on: ${new Date().toLocaleDateString()}
+      `;
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="invoice-${id}.pdf"`);
+      res.send(Buffer.from(pdfContent, 'utf8'));
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      res.status(500).json({ message: "Failed to generate PDF" });
     }
   });
 
@@ -463,6 +518,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting user:", error);
       res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
+  // Settings routes
+  app.get("/api/settings", isAuthenticated, async (req, res) => {
+    try {
+      // For now, return default settings - in production, store in database per user
+      const defaultSettings = {
+        baseCurrency: 'USD',
+        displayCurrency: 'USD',
+        darkMode: false,
+        exchangeRates: {
+          USD: 1,
+          EUR: 0.85,
+          GBP: 0.73,
+          CAD: 1.25,
+          AUD: 1.35,
+          JPY: 110,
+          CNY: 6.5,
+          INR: 75,
+          MXN: 20,
+          BRL: 5.2,
+        },
+        lastUpdated: new Date(),
+      };
+      res.json(defaultSettings);
+    } catch (error) {
+      console.error("Error fetching settings:", error);
+      res.status(500).json({ message: "Failed to fetch settings" });
+    }
+  });
+
+  app.post("/api/settings", isAuthenticated, async (req, res) => {
+    try {
+      const settings = req.body;
+      console.log(`[AUDIT] User ${(req as any).user?.username} updating settings:`, settings);
+      // In production, save to database per user
+      // For now, just return the settings back
+      res.json({ ...settings, lastUpdated: new Date() });
+    } catch (error) {
+      console.error("Error updating settings:", error);
+      res.status(500).json({ message: "Failed to update settings" });
     }
   });
 

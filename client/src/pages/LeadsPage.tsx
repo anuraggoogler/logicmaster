@@ -83,14 +83,23 @@ export default function LeadsPage() {
   const deleteLeadMutation = useMutation({
     mutationFn: async (id: number) => {
       const res = await apiRequest('DELETE', `/api/leads/${id}`);
-      return res.json();
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to delete lead');
+      }
+      return res;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/leads'] });
       toast({ title: "Success", description: "Lead deleted successfully" });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      console.error('Delete lead error:', error);
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to delete lead", 
+        variant: "destructive" 
+      });
     },
   });
 

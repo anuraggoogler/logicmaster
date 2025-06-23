@@ -87,14 +87,23 @@ export default function QuotesPage() {
   const deleteQuoteMutation = useMutation({
     mutationFn: async (id: number) => {
       const res = await apiRequest('DELETE', `/api/quotes/${id}`);
-      return res.json();
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to delete quote');
+      }
+      return res;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/quotes'] });
       toast({ title: "Success", description: "Quote deleted successfully" });
     },
     onError: (error: any) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
+      console.error('Delete quote error:', error);
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to delete quote", 
+        variant: "destructive" 
+      });
     },
   });
 
