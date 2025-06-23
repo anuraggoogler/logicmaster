@@ -204,14 +204,32 @@ export default function DispatchList() {
                             }
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                            <Button variant="link" className="text-primary hover:text-blue-700 p-0">
-                              View
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => handleDownloadRateConfirmation(dispatch.id)}
+                              className="dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                            >
+                              <Download className="w-3 h-3 mr-1" />
+                              Rate Conf
                             </Button>
-                            <Button variant="link" className="text-gray-400 hover:text-gray-600 p-0">
-                              Update
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => handleEditDispatch(dispatch)}
+                              className="dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
+                            >
+                              <Edit className="w-3 h-3 mr-1" />
+                              Edit
                             </Button>
-                            <Button variant="link" className="text-green-600 hover:text-green-700 p-0">
-                              Track
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => deleteDispatchMutation.mutate(dispatch.id)}
+                              className="text-red-600 hover:text-red-700 dark:text-red-400"
+                            >
+                              <Trash2 className="w-3 h-3 mr-1" />
+                              Delete
                             </Button>
                           </td>
                         </tr>

@@ -1,0 +1,77 @@
+# 🛠 Freight Brokerage Platform — Final Production Fixes (Primary Use Cases Only)
+
+Fix and refactor the application to ensure the **core workflows** are functional from start to finish and all data is persisted and correctly shown. The UI is partially complete but does not reflect real data or backend integration consistently.
+
+---
+
+## 🔧 Primary Feature Fix Requirements:
+
+### ✅ Leads
+- Full CRUD operations
+- Form submission must POST to `/leads` and return newly created object
+- Use `useEffect` or `React Query` to refresh table after actions
+- Allow multiple quotes per lead (many-to-one)
+
+### ✅ Quotes
+- CRUD operations working
+- Linked to a lead
+- Allow broker to input rate and estimated carrier cost manually
+- Quote templates generated in backend (PDF) with proper styling
+
+### ✅ Orders
+- Auto-create from accepted quote
+- Order should carry all data from lead + quote
+- Allow editing of order details and dispatch info
+
+### ✅ Dispatch
+- Assign carrier manually
+- Update status (e.g., Assigned, En Route, Delivered)
+- Generate **rate confirmation PDF** (downloadable) with route, carrier, and rate
+
+### ✅ Invoices
+- Generate customer invoice after delivery
+- PDF must include:
+  - Customer info
+  - Rate
+  - Pickup/delivery details
+  - Load ID and reference number
+- Ensure downloadable **non-empty, styled PDF**
+- Carrier invoice must be linkable to carrier + load ID
+
+### ✅ Forms & UI
+- All modals/drawers must:
+  - Stay within MacBook Air screen size
+  - Have cancel/close button working
+  - Submit data to backend with validation
+- Toast on success/error
+- Update UI after action
+
+### ✅ Users & Roles
+- Admin can add broker/user roles
+- Role-based view/access control
+- Reset password working in Profile page
+
+### ✅ Settings
+- Currency configuration stored in DB
+- Affects all monetary fields in UI
+- Dark mode stored and applied to all components (including tables)
+
+---
+
+## 🧾 Backend Fixes
+- Ensure all routes `/leads`, `/quotes`, `/orders`, `/dispatch`, `/invoices` are RESTful and working
+- Fix broken PDF generation:
+  - Use `gofpdf`, `pdfcpu`, or HTML-to-PDF conversion (e.g., `wkhtmltopdf`)
+  - Fill content dynamically using order/invoice template
+- Add logging and JSON responses for debugging
+- Fix all 400 errors and ensure correct content types
+
+---
+
+## ✅ Expectations:
+- All primary workflows from lead > quote > order > invoice must work without errors
+- UI and DB are always in sync
+- PDFs are not blank and include proper layout
+- Admin dashboard works with user control
+- Production-ready and testable
+

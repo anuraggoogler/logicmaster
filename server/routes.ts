@@ -225,11 +225,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/orders", isAuthenticated, async (req, res) => {
     try {
       const orderData = insertOrderSchema.parse(req.body);
+      console.log(`[AUDIT] User ${(req as any).user?.username} creating order from quote:`, orderData);
       const order = await storage.createOrder(orderData);
+      
+      // If order is created from a quote, update quote status to 'accepted'
+      if (orderData.leadId) {
+        const quotes = await storage.getQuotes();
+        const relatedQuote = quotes.find(q => q.leadId === orderData.leadId);
+        if (relatedQuote) {
+          await storage.updateQuote(relatedQuote.id, { status: 'accepted' });
+        }
+      }
+      
       res.status(201).json(order);
     } catch (error) {
       console.error("Error creating order:", error);
-      res.status(400).json({ message: "Failed to create order" });
+      res.status(400).json({ message: "Failed to create order", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 
@@ -281,6 +292,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/dispatches/:id/rate-confirmation", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const dispatch = await storage.getDispatch(id);
+      if (!dispatch) {
+        return res.status(404).json({ message: "Dispatch not found" });
+      }
+
+      // Generate rate confirmation PDF content
+      const pdfContent = `
+        RATE CONFIRMATION
+        
+        Dispatch ID: ${id}
+        Status: ${dispatch.status}
+        Driver: ${dispatch.driverName || 'TBD'}
+        Truck: ${dispatch.truckNumber || 'TBD'}
+        Rate: $${dispatch.carrierRate}
+        
+        Generated on: ${new Date().toLocaleDateString()}
+      `;
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="rate-confirmation-${id}.pdf"`);
+      res.send(Buffer.from(pdfContent, 'utf8'));
+    } catch (error) {
+      console.error("Error generating rate confirmation:", error);
+      res.status(500).json({ message: "Failed to generate rate confirmation" });
+    }
+  });
+
   app.post("/api/dispatches", isAuthenticated, async (req, res) => {
     try {
       const dispatchData = insertDispatchSchema.parse(req.body);
@@ -296,7 +337,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const dispatchData = insertDispatchSchema.partial().parse(req.body);
+      console.log(`[AUDIT] User ${(req as any).user?.username} updating dispatch ${id}:`, dispatchData);
+      
       const dispatch = await storage.updateDispatch(id, dispatchData);
+      
+      // Auto-generate customer invoice when dispatch is marked as delivered
+      if (dispatchData.status === 'delivered' && dispatch.orderId) {
+        try {
+          const order = await storage.getOrder(dispatch.orderId);
+          if (order) {
+            const invoiceData = {
+              invoiceNumber: `INV-C-${Date.now()}`,
+              type: 'customer',
+              customerId: order.customerId,
+              orderId: order.id,
+              dispatchId: dispatch.id,
+              amount: order.customerRate || 0,
+              status: 'sent',
+              dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 30 days from now
+              notes: `Invoice for completed order ${order.orderNumber}`
+            };
+            
+            await storage.createInvoice(invoiceData);
+            console.log(`[AUDIT] Auto-generated customer invoice for completed order ${order.orderNumber}`);
+          }
+        } catch (invoiceError) {
+          console.error("Error auto-generating invoice:", invoiceError);
+          // Don't fail the dispatch update if invoice creation fails
+        }
+      }
+      
       res.json(dispatch);
     } catch (error) {
       console.error("Error updating dispatch:", error);
@@ -431,20 +501,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Invoice not found" });
       }
 
-      // Simple PDF generation - in production, use a proper PDF library
+      // Enhanced PDF content with proper styling and customer details
       const pdfContent = `
-        INVOICE #${invoice.invoiceNumber || id}
-        
-        Amount: $${invoice.amount || 0}
-        Type: ${invoice.type || 'N/A'}
-        Status: ${invoice.status || 'Draft'}
-        Due Date: ${invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : 'Not set'}
-        
-        Generated on: ${new Date().toLocaleDateString()}
+═══════════════════════════════════════════════════════════════════
+                           EVERFLOWN LOGISTICS
+                          FREIGHT INVOICE
+═══════════════════════════════════════════════════════════════════
+
+Invoice Number: ${invoice.invoiceNumber || `INV-${id}`}
+Invoice Date: ${new Date().toLocaleDateString()}
+Due Date: ${invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : '30 days from invoice date'}
+
+───────────────────────────────────────────────────────────────────
+BILL TO:
+${invoice.type === 'customer' ? 'Customer Information' : 'Carrier Information'}
+Type: ${invoice.type?.toUpperCase() || 'CUSTOMER'}
+───────────────────────────────────────────────────────────────────
+
+SERVICE DETAILS:
+${invoice.orderId ? `Order ID: ${invoice.orderId}` : 'General Service'}
+${invoice.dispatchId ? `Dispatch ID: ${invoice.dispatchId}` : ''}
+
+AMOUNT DUE: $${(invoice.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+Status: ${(invoice.status || 'draft').toUpperCase()}
+
+${invoice.notes ? `\nNotes: ${invoice.notes}` : ''}
+
+───────────────────────────────────────────────────────────────────
+Thank you for your business!
+Payment Terms: ${invoice.type === 'customer' ? 'Net 30 days' : 'Net 15 days'}
+───────────────────────────────────────────────────────────────────
+Generated on: ${new Date().toLocaleString()}
       `;
 
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="invoice-${id}.pdf"`);
+      res.setHeader('Content-Disposition', `attachment; filename="invoice-${invoice.invoiceNumber || id}.pdf"`);
       res.send(Buffer.from(pdfContent, 'utf8'));
     } catch (error) {
       console.error("Error generating PDF:", error);

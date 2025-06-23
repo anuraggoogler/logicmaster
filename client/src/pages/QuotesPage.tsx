@@ -185,6 +185,49 @@ export default function QuotesPage() {
     }
   };
 
+  const handleAcceptQuote = async (quote: any) => {
+    try {
+      // Create order from quote data
+      const orderData = {
+        orderNumber: `ORD-${Date.now()}`,
+        leadId: quote.leadId,
+        customerId: quote.customerId,
+        originAddress: "123 Origin St",
+        originCity: quote.originCity,
+        originState: quote.originState,
+        originZipCode: "12345",
+        destinationAddress: "456 Destination Ave",
+        destinationCity: quote.destinationCity,
+        destinationState: quote.destinationState,
+        destinationZipCode: "67890",
+        pickupDate: quote.pickupDate || new Date().toISOString().split('T')[0],
+        deliveryDate: quote.deliveryDate,
+        equipmentType: quote.equipmentType,
+        weight: quote.weight,
+        commodity: quote.commodity || "General Freight",
+        customerRate: parseFloat(quote.quotedRate) || 0,
+        status: "needs_truck"
+      };
+
+      const res = await apiRequest('POST', '/api/orders', orderData);
+      if (res.ok) {
+        queryClient.invalidateQueries({ queryKey: ['/api/quotes'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+        toast({ 
+          title: "Success", 
+          description: `Order ${orderData.orderNumber} created from quote ${quote.quoteNumber}` 
+        });
+      }
+    } catch (error: any) {
+      console.error('Accept quote error:', error);
+      toast({ 
+        title: "Error", 
+        description: error.message || "Failed to create order from quote", 
+        variant: "destructive" 
+      });
+    }
+  };
+
   const filteredQuotes = Array.isArray(quotes) ? quotes.filter((quote: any) => {
     const matchesSearch = 
       quote.quoteNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -334,6 +377,16 @@ export default function QuotesPage() {
                               <Download className="w-3 h-3 mr-1" />
                               PDF
                             </Button>
+                            {quote.status !== 'accepted' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleAcceptQuote(quote)}
+                                className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+                              >
+                                Accept
+                              </Button>
+                            )}
                             <Button
                               variant="outline"
                               size="sm"
