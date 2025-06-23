@@ -3,14 +3,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { apiRequest } from "./lib/queryClient";
-import { Button } from "./components/ui/button";
+import { apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "./components/ui/dialog";
+} from "@/components/ui/dialog";
 import {
   Form,
   FormControl,
@@ -18,19 +18,19 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "./components/ui/form";
-import { Input } from "./components/ui/input";
-import { Textarea } from "./components/ui/textarea";
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./components/ui/select";
-import { useToast } from "./hooks/use-toast";
-import type { Quote } from "./types/schema";
-import { isUnauthorizedError } from "./lib/authUtils";
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import type { Quote } from "@shared/schema";
+import { isUnauthorizedError } from "@/lib/authUtils";
 
 interface EditQuoteModalProps {
   open: boolean;

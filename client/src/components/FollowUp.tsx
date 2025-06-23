@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "./components/ui/button";
-import { Card, CardContent } from "./components/ui/card";
-import { Input } from "./components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Clock, AlertTriangle, CheckCircle, Phone, Mail, Calendar, User } from "lucide-react";
-import { useToast } from "./hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 
 export default function FollowUp() {
   const [searchTerm, setSearchTerm] = useState("");
