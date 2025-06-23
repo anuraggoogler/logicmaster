@@ -43,6 +43,8 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
+          <Route path="/leads" component={LeadsQuotes} />
+          <Route path="/quotes" component={LeadsQuotes} />
           <Route path="/leads-quotes" component={LeadsQuotes} />
           <Route path="/customers" component={CustomerList} />
           <Route path="/carriers" component={CarrierList} />
