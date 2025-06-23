@@ -71,6 +71,7 @@ func main() {
                 api.POST("/dispatches", handlers.CreateDispatch)
                 api.PUT("/dispatches/:id", handlers.UpdateDispatch)
                 api.DELETE("/dispatches/:id", handlers.DeleteDispatch)
+                api.GET("/dispatches/:id/rate-confirmation", handlers.GetDispatchRateConfirmation)
 
                 // Quote routes
                 api.GET("/quotes", handlers.GetQuotes)

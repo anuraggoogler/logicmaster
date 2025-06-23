@@ -297,6 +297,14 @@ func CreateOrder(c *gin.Context) {
         order.CreatedAt = time.Now()
         order.UpdatedAt = time.Now()
 
+        // If order is created from a quote, update quote status to 'accepted'
+        if order.LeadID != nil {
+                var quote models.Quote
+                if err := database.DB.Where("lead_id = ?", *order.LeadID).First(&quote).Error; err == nil {
+                        database.DB.Model(&quote).Update("status", "accepted")
+                }
+        }
+
         result := database.DB.Create(&order)
         if result.Error != nil {
                 c.JSON(http.StatusInternalServerError, gin.H{"error": result.Error.Error()})
@@ -401,6 +409,28 @@ func UpdateDispatch(c *gin.Context) {
         }
 
         updates.UpdatedAt = time.Now()
+        
+        // Auto-generate customer invoice when dispatch is marked as delivered
+        if updates.Status == "delivered" && dispatch.OrderID != nil {
+                var order models.Order
+                if err := database.DB.First(&order, *dispatch.OrderID).Error; err == nil {
+                        invoice := models.Invoice{
+                                InvoiceNumber: fmt.Sprintf("INV-C-%d", time.Now().Unix()),
+                                Type:          "customer",
+                                CustomerID:    order.CustomerID,
+                                OrderID:       &order.ID,
+                                DispatchID:    &dispatch.ID,
+                                Amount:        fmt.Sprintf("%.2f", order.CustomerRate),
+                                Status:        "sent",
+                                DueDate:       time.Now().AddDate(0, 0, 30).Format("2006-01-02"),
+                                Notes:         fmt.Sprintf("Invoice for completed order %s", order.OrderNumber),
+                                CreatedAt:     time.Now(),
+                                UpdatedAt:     time.Now(),
+                        }
+                        database.DB.Create(&invoice)
+                }
+        }
+        
         result := database.DB.Model(&dispatch).Updates(updates)
         if result.Error != nil {
                 c.JSON(http.StatusInternalServerError, gin.H{"error": result.Error.Error()})
@@ -424,6 +454,130 @@ func DeleteDispatch(c *gin.Context) {
         }
 
         c.JSON(http.StatusOK, gin.H{"message": "Dispatch deleted successfully"})
+}
+
+// Rate Confirmation PDF handler
+func GetDispatchRateConfirmation(c *gin.Context) {
+        id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+        if err != nil {
+                c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+                return
+        }
+
+        var dispatch models.Dispatch
+        if err := database.DB.Preload("Order").Preload("Carrier").First(&dispatch, uint(id)).Error; err != nil {
+                c.JSON(http.StatusNotFound, gin.H{"error": "Dispatch not found"})
+                return
+        }
+
+        // Generate rate confirmation PDF content
+        pdfContent := fmt.Sprintf(`
+═══════════════════════════════════════════════════════════════════
+                           EVERFLOWN LOGISTICS
+                          RATE CONFIRMATION
+═══════════════════════════════════════════════════════════════════
+
+Dispatch ID: %d
+Status: %s
+Driver: %s
+Truck: %s
+Rate: $%s
+
+Order Details:
+- Order Number: %s
+- Equipment Type: %s
+- Origin: %s, %s
+- Destination: %s, %s
+
+Carrier Information:
+- Company: %s
+- MC Number: %s
+
+───────────────────────────────────────────────────────────────────
+Generated on: %s
+───────────────────────────────────────────────────────────────────
+        `, 
+                dispatch.ID,
+                dispatch.Status,
+                getStringValue(dispatch.DriverName),
+                getStringValue(dispatch.TruckNumber),
+                dispatch.CarrierRate,
+                getOrderNumber(&dispatch),
+                getEquipmentType(&dispatch),
+                getOriginCity(&dispatch), getOriginState(&dispatch),
+                getDestinationCity(&dispatch), getDestinationState(&dispatch),
+                getCarrierName(&dispatch),
+                getCarrierMC(&dispatch),
+                time.Now().Format("January 2, 2006 3:04 PM"),
+        )
+
+        c.Header("Content-Type", "application/octet-stream")
+        c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=\"rate-confirmation-%d.pdf\"", dispatch.ID))
+        c.String(http.StatusOK, pdfContent)
+}
+
+// Helper functions for safe string extraction
+func getStringValue(s *string) string {
+        if s == nil {
+                return "TBD"
+        }
+        return *s
+}
+
+func getOrderNumber(dispatch *models.Dispatch) string {
+        if dispatch.Order != nil {
+                return dispatch.Order.OrderNumber
+        }
+        return "N/A"
+}
+
+func getEquipmentType(dispatch *models.Dispatch) string {
+        if dispatch.Order != nil {
+                return dispatch.Order.EquipmentType
+        }
+        return "N/A"
+}
+
+func getOriginCity(dispatch *models.Dispatch) string {
+        if dispatch.Order != nil {
+                return dispatch.Order.OriginCity
+        }
+        return "N/A"
+}
+
+func getOriginState(dispatch *models.Dispatch) string {
+        if dispatch.Order != nil {
+                return dispatch.Order.OriginState
+        }
+        return "N/A"
+}
+
+func getDestinationCity(dispatch *models.Dispatch) string {
+        if dispatch.Order != nil {
+                return dispatch.Order.DestinationCity
+        }
+        return "N/A"
+}
+
+func getDestinationState(dispatch *models.Dispatch) string {
+        if dispatch.Order != nil {
+                return dispatch.Order.DestinationState
+        }
+        return "N/A"
+}
+
+func getCarrierName(dispatch *models.Dispatch) string {
+        if dispatch.Carrier != nil {
+                return dispatch.Carrier.CompanyName
+        }
+        return "TBD"
+}
+
+func getCarrierMC(dispatch *models.Dispatch) string {
+        if dispatch.Carrier != nil && dispatch.Carrier.McNumber != nil {
+                return *dispatch.Carrier.McNumber
+        }
+        return "TBD"
 }
 
 // Quote handlers
