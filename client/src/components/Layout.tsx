@@ -29,11 +29,31 @@ import FollowUp from "./FollowUp";
 import UserManagement from "../pages/UserManagement";
 import { getUserPermissions } from "../lib/acl";
 
+// Configuration: Enable/Disable Modules
+const MODULE_CONFIG = {
+  dashboard: true,    // Always enabled
+  leads: true,        // Core module
+  customers: true,    // Core module  
+  orders: true,       // Core module
+  carriers: false,    // Disabled
+  dispatch: false,    // Disabled
+  tracing: false,     // Disabled
+  invoices: false,    // Disabled
+  followup: false,    // Disabled
+  users: false,       // Disabled
+};
+
 const navigationItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: BarChart3, component: Dashboard },
-  { id: 'leads', label: 'Leads & Quotes', icon: UserPlus, component: LeadsQuotes },
-  { id: 'customers', label: 'Customer List', icon: Users, component: CustomerList },
-  { id: 'orders', label: 'Order List', icon: ClipboardList, component: OrderList },
+  { id: 'dashboard', label: 'Dashboard', icon: BarChart3, component: Dashboard, enabled: MODULE_CONFIG.dashboard },
+  { id: 'leads', label: 'Leads & Quotes', icon: UserPlus, component: LeadsQuotes, enabled: MODULE_CONFIG.leads },
+  { id: 'customers', label: 'Customer List', icon: Users, component: CustomerList, enabled: MODULE_CONFIG.customers },
+  { id: 'orders', label: 'Order List', icon: ClipboardList, component: OrderList, enabled: MODULE_CONFIG.orders },
+  { id: 'carriers', label: 'Carriers', icon: TruckIcon, component: CarrierList, enabled: MODULE_CONFIG.carriers },
+  { id: 'dispatch', label: 'Dispatch List', icon: Route, component: DispatchList, enabled: MODULE_CONFIG.dispatch },
+  { id: 'tracing', label: 'Tracing', icon: MapPin, component: Tracing, enabled: MODULE_CONFIG.tracing },
+  { id: 'invoices', label: 'Invoices', icon: File, component: Invoices, enabled: MODULE_CONFIG.invoices },
+  { id: 'followup', label: 'Follow Up', icon: Bell, component: FollowUp, enabled: MODULE_CONFIG.followup },
+  { id: 'users', label: 'User Management', icon: Settings, component: UserManagement, enabled: MODULE_CONFIG.users, requiresAdmin: true },
 ];
 
 export default function Layout() {
@@ -41,10 +61,17 @@ export default function Layout() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const permissions = getUserPermissions(user);
   
-  // All navigation items are available for core modules
-  const filteredNavigationItems = navigationItems;
+  // Filter navigation items based on user permissions and enabled state
+  const filteredNavigationItems = navigationItems.filter(item => {
+    if (item.requiresAdmin) {
+      return permissions.canManageUsers;
+    }
+    return true; // Show all items (enabled and disabled)
+  });
   
-  const ActiveComponent = filteredNavigationItems.find(item => item.id === activeTab)?.component || Dashboard;
+  // Get active component, fallback to Dashboard if disabled or not found
+  const activeItem = filteredNavigationItems.find(item => item.id === activeTab);
+  const ActiveComponent = (activeItem && activeItem.enabled) ? activeItem.component : Dashboard;
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
@@ -68,22 +95,31 @@ export default function Layout() {
 
         {/* Navigation Menu */}
         <nav className="flex-1 p-4 space-y-2">
-          {navigationItems.map((item) => {
+          {filteredNavigationItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
+            const isEnabled = item.enabled;
             
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => isEnabled && setActiveTab(item.id)}
+                disabled={!isEnabled}
                 className={`flex items-center space-x-3 px-4 py-3 w-full text-left rounded-lg transition-colors ${
-                  isActive 
-                    ? 'text-primary bg-blue-50 dark:bg-blue-900/20 font-medium' 
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
+                  !isEnabled 
+                    ? 'text-gray-400 dark:text-gray-600 cursor-not-allowed opacity-50' 
+                    : isActive 
+                      ? 'text-primary bg-blue-50 dark:bg-blue-900/20 font-medium' 
+                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >
                 <Icon className="w-5 h-5" />
                 <span>{item.label}</span>
+                {!isEnabled && (
+                  <span className="ml-auto text-xs bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-2 py-1 rounded">
+                    Disabled
+                  </span>
+                )}
               </button>
             );
           })}
