@@ -224,24 +224,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/orders", isAuthenticated, async (req, res) => {
     try {
-      const orderData = insertOrderSchema.parse(req.body);
-      console.log(`[AUDIT] User ${(req as any).user?.username} creating order from quote:`, orderData);
+      // Pre-process the request data
+      const rawData = req.body;
       
-      // Validate foreign key references before creating order
-      if (orderData.customerId) {
-        const customer = await storage.getCustomer(orderData.customerId);
+      // Convert string IDs to numbers and handle empty values
+      if (rawData.customerId && typeof rawData.customerId === 'string') {
+        rawData.customerId = parseInt(rawData.customerId) || null;
+      }
+      if (rawData.leadId && typeof rawData.leadId === 'string') {
+        rawData.leadId = parseInt(rawData.leadId) || null;
+      }
+      
+      // Validate foreign key references BEFORE parsing with Zod
+      if (rawData.customerId) {
+        const customer = await storage.getCustomer(rawData.customerId);
         if (!customer) {
           return res.status(400).json({ message: "Invalid customer ID - customer does not exist" });
         }
       }
       
-      if (orderData.leadId) {
-        const lead = await storage.getLead(orderData.leadId);
+      if (rawData.leadId) {
+        const lead = await storage.getLead(rawData.leadId);
         if (!lead) {
-          console.log(`Lead ID ${orderData.leadId} not found, setting to null`);
-          orderData.leadId = null; // Set to null if lead doesn't exist
+          console.log(`Lead ID ${rawData.leadId} not found, setting to null`);
+          rawData.leadId = null; // Set to null if lead doesn't exist
         }
       }
+      
+      const orderData = insertOrderSchema.parse(rawData);
+      console.log(`[AUDIT] User ${(req as any).user?.username} creating order:`, orderData);
       
       const order = await storage.createOrder(orderData);
       
@@ -421,7 +432,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/quotes", isAuthenticated, async (req, res) => {
     try {
-      const quoteData = insertQuoteSchema.parse(req.body);
+      // Pre-process the request data
+      const rawData = req.body;
+      
+      // Convert string IDs to numbers and handle empty values
+      if (rawData.customerId && typeof rawData.customerId === 'string') {
+        rawData.customerId = parseInt(rawData.customerId) || null;
+      }
+      if (rawData.leadId && typeof rawData.leadId === 'string') {
+        rawData.leadId = parseInt(rawData.leadId) || null;
+      }
+      
+      // Validate foreign key references BEFORE parsing with Zod
+      if (rawData.leadId) {
+        const lead = await storage.getLead(rawData.leadId);
+        if (!lead) {
+          console.log(`Lead ID ${rawData.leadId} not found, setting to null`);
+          rawData.leadId = null;
+        }
+      }
+      
+      if (rawData.customerId) {
+        const customer = await storage.getCustomer(rawData.customerId);
+        if (!customer) {
+          return res.status(400).json({ message: "Invalid customer ID - customer does not exist" });
+        }
+      }
+      
+      const quoteData = insertQuoteSchema.parse(rawData);
       
       // Clean up numeric fields - convert empty strings to null
       const cleanedData = { ...quoteData };
@@ -431,22 +469,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       if (cleanedData.weight === '' || cleanedData.weight === undefined) {
         delete cleanedData.weight;
-      }
-      
-      // Validate foreign key references
-      if (cleanedData.leadId) {
-        const lead = await storage.getLead(cleanedData.leadId);
-        if (!lead) {
-          console.log(`Lead ID ${cleanedData.leadId} not found, setting to null`);
-          cleanedData.leadId = null;
-        }
-      }
-      
-      if (cleanedData.customerId) {
-        const customer = await storage.getCustomer(cleanedData.customerId);
-        if (!customer) {
-          return res.status(400).json({ message: "Invalid customer ID - customer does not exist" });
-        }
       }
       
       console.log(`[AUDIT] User ${(req as any).user?.username} creating quote:`, cleanedData);

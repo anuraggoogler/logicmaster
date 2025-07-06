@@ -126,6 +126,10 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 6, 2025: **RESPONSIVE DIALOGS**: Fixed all dialog box dimensions to work perfectly across all screen sizes
 - July 6, 2025: **CLEAN STRUCTURE**: Organized folder structure by moving unused files to archives folder
 - July 6, 2025: **DELETE ORDER FIX**: Resolved foreign key constraint errors in order deletion by implementing proper cascade deletion sequence
+- July 6, 2025: **FOREIGN KEY VALIDATION**: Added comprehensive foreign key validation to all creation endpoints (orders, quotes, dispatches, invoices, follow-ups)
+- July 6, 2025: **CASCADE DELETION**: Implemented proper cascade deletion for leads and customers with related data cleanup
+- July 6, 2025: **GSAP ANIMATIONS**: Added GSAP delete animations for improved user experience
+- July 6, 2025: **FORM VALIDATION FIXES**: Resolved type errors in order creation forms by adding proper data transformation
 
 ## Changelog
 - June 16, 2025. Initial setup

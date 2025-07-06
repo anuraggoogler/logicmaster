@@ -194,13 +194,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteLead(id: number): Promise<void> {
-    // Check if lead has associated orders
-    const associatedOrders = await db.select().from(orders).where(eq(orders.leadId, id));
+    // Delete follow-ups first
+    await db.delete(followUps).where(eq(followUps.leadId, id));
     
-    if (associatedOrders.length > 0) {
-      throw new Error(`Cannot delete lead with ${associatedOrders.length} associated orders. Please delete the orders first.`);
-    }
+    // Delete quotes
+    await db.delete(quotes).where(eq(quotes.leadId, id));
     
+    // Update orders to remove lead reference
+    await db.update(orders).set({ leadId: null }).where(eq(orders.leadId, id));
+    
+    // Finally delete the lead
     await db.delete(leads).where(eq(leads.id, id));
   }
 
@@ -229,14 +232,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteCustomer(id: number): Promise<void> {
-    // Check if customer has associated orders or invoices
+    // Get all associated orders
     const associatedOrders = await db.select().from(orders).where(eq(orders.customerId, id));
-    const associatedInvoices = await db.select().from(invoices).where(eq(invoices.customerId, id));
     
-    if (associatedOrders.length > 0 || associatedInvoices.length > 0) {
-      throw new Error(`Cannot delete customer with ${associatedOrders.length} orders and ${associatedInvoices.length} invoices. Please delete these records first.`);
+    // Delete each order (this will cascade to dispatches and invoices)
+    for (const order of associatedOrders) {
+      await this.deleteOrder(order.id);
     }
     
+    // Delete remaining customer invoices
+    await db.delete(invoices).where(eq(invoices.customerId, id));
+    
+    // Delete customer quotes
+    await db.delete(quotes).where(eq(quotes.customerId, id));
+    
+    // Delete customer follow-ups
+    await db.delete(followUps).where(eq(followUps.customerId, id));
+    
+    // Finally delete the customer
     await db.delete(customers).where(eq(customers.id, id));
   }
 

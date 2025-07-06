@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Phone, Mail, Building } from "lucide-react";
 import { motion } from "framer-motion";
+import gsap from "gsap";
 import AddLeadModal from "./modals/AddLeadModal";
 import DeleteConfirmModal from "./modals/DeleteConfirmModal";
 import type { Lead } from "@shared/schema";
@@ -25,6 +26,21 @@ export default function LeadManagement() {
 
   const deleteLeadMutation = useMutation({
     mutationFn: async (id: number) => {
+      // Animate the lead card out before deletion
+      const leadCard = document.querySelector(`[data-lead-id="${id}"]`);
+      if (leadCard) {
+        await new Promise(resolve => {
+          gsap.to(leadCard, {
+            scale: 0.8,
+            opacity: 0,
+            y: -20,
+            duration: 0.3,
+            ease: "power2.inOut",
+            onComplete: resolve
+          });
+        });
+      }
+      
       await apiRequest("DELETE", `/api/leads/${id}`);
     },
     onSuccess: () => {
@@ -115,7 +131,10 @@ export default function LeadManagement() {
             transition={{ duration: 0.5, delay: index * 0.1 }}
             whileHover={{ y: -4 }}
           >
-            <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-300">
+            <Card 
+              className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all duration-300"
+              data-lead-id={lead.id}
+            >
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start">
                   <CardTitle className="text-lg text-gray-900 dark:text-white flex items-center">

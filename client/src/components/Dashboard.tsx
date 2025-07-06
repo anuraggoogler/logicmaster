@@ -107,7 +107,15 @@ export default function Dashboard() {
   // Mutations
   const createOrderMutation = useMutation({
     mutationFn: async (data: any) => {
-      const res = await apiRequest('POST', '/api/orders', data);
+      // Transform data to ensure proper types before sending
+      const transformedData = {
+        ...data,
+        orderNumber: data.orderNumber || `ORD-${Date.now()}`,
+        customerId: data.customerId ? parseInt(data.customerId) : null,
+        leadId: data.leadId ? parseInt(data.leadId) : null,
+      };
+      console.log('Dashboard: Submitting order data:', transformedData);
+      const res = await apiRequest('POST', '/api/orders', transformedData);
       return res.json();
     },
     onSuccess: () => {

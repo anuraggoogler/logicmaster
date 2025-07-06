@@ -77,7 +77,14 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
   });
 
   const onSubmit = (data: InsertOrder) => {
-    createOrderMutation.mutate(data);
+    // Transform data to ensure proper types
+    const transformedData = {
+      ...data,
+      customerId: data.customerId || null,
+      leadId: data.leadId || null,
+    };
+    console.log('Submitting order data:', transformedData);
+    createOrderMutation.mutate(transformedData);
   };
 
   return (
