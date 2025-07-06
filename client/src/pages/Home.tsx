@@ -103,7 +103,7 @@ export default function Home() {
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex lg:flex-col lg:w-64 lg:bg-white lg:dark:bg-gray-800 lg:border-r lg:border-gray-200 lg:dark:border-gray-700">
         <div className="flex items-center h-16 px-6 border-b border-gray-200 dark:border-gray-700">
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white animate-[float_6s_ease-in-out_infinite] hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300 cursor-pointer">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white animate-[float_6s_ease-in-out_indfinite] hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300 cursor-pointer">
             EverFlown Logistics
           </h1>
         </div>
@@ -146,14 +146,26 @@ export default function Home() {
                     <Truck className="w-6 h-6 text-blue-600 dark:text-blue-400 animate-[truck-bounce_2s_ease-in-out_infinite] filter drop-shadow-sm" />
                     <div className="ml-1 flex space-x-1">
                       <div className="w-1 h-1 bg-gray-400 rounded-full animate-[exhaust_1s_ease-in-out_infinite]" />
-                      <div className="w-1 h-1 bg-gray-300 rounded-full animate-[exhaust_1s_ease-in-out_infinite] opacity-75" style={{ animationDelay: '0.2s' }} />
-                      <div className="w-1 h-1 bg-gray-200 rounded-full animate-[exhaust_1s_ease-in-out_infinite] opacity-50" style={{ animationDelay: '0.4s' }} />
+                      <div
+                        className="w-1 h-1 bg-gray-300 rounded-full animate-[exhaust_1s_ease-in-out_infinite] opacity-75"
+                        style={{ animationDelay: "0.2s" }}
+                      />
+                      <div
+                        className="w-1 h-1 bg-gray-200 rounded-full animate-[exhaust_1s_ease-in-out_infinite] opacity-50"
+                        style={{ animationDelay: "0.4s" }}
+                      />
                     </div>
                   </div>
                 </div>
                 {/* Floating elements */}
-                <div className="absolute top-0 left-8 w-1 h-1 bg-blue-300 rounded-full animate-[float_3s_ease-in-out_infinite] opacity-60" style={{ animationDelay: '1s' }} />
-                <div className="absolute top-1 right-4 w-1 h-1 bg-green-300 rounded-full animate-[float_4s_ease-in-out_infinite] opacity-40" style={{ animationDelay: '2s' }} />
+                <div
+                  className="absolute top-0 left-8 w-1 h-1 bg-blue-300 rounded-full animate-[float_3s_ease-in-out_infinite] opacity-60"
+                  style={{ animationDelay: "1s" }}
+                />
+                <div
+                  className="absolute top-1 right-4 w-1 h-1 bg-green-300 rounded-full animate-[float_4s_ease-in-out_infinite] opacity-40"
+                  style={{ animationDelay: "2s" }}
+                />
               </div>
             </div>
             <div className="flex items-center gap-4">

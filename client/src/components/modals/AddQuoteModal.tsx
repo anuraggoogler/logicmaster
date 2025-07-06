@@ -115,7 +115,7 @@ export default function AddQuoteModal({ open, onOpenChange }: AddQuoteModalProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+      <DialogContent className="w-[95vw] max-w-3xl h-[85vh] max-h-[700px] overflow-y-auto p-0 sm:p-6 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">Add New Quote</DialogTitle>
         </DialogHeader>

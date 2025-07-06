@@ -153,7 +153,7 @@ export default function EditQuoteModal({ open, onOpenChange, quote }: EditQuoteM
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] max-w-3xl h-[85vh] max-h-[700px] overflow-y-auto p-0 sm:p-6">
         <DialogHeader>
           <DialogTitle>Edit Quote</DialogTitle>
         </DialogHeader>

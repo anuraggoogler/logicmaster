@@ -276,7 +276,7 @@ export default function Dashboard() {
                   New Order
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="w-[95vw] max-w-4xl h-[85vh] max-h-[800px] overflow-y-auto p-0 sm:p-6">
                 <DialogHeader>
                   <DialogTitle>Create New Order</DialogTitle>
                 </DialogHeader>
@@ -638,7 +638,7 @@ export default function Dashboard() {
                           <span className="text-sm font-medium text-gray-900">Add New Lead</span>
                         </Button>
                       </DialogTrigger>
-                      <DialogContent className="max-w-md">
+                      <DialogContent className="w-[95vw] max-w-2xl h-[75vh] max-h-[600px] overflow-y-auto p-0 sm:p-6">
                         <DialogHeader>
                           <DialogTitle>Add New Lead</DialogTitle>
                         </DialogHeader>
@@ -760,7 +760,7 @@ export default function Dashboard() {
                           <span className="text-sm font-medium text-gray-900">Create Quote</span>
                         </Button>
                       </DialogTrigger>
-                      <DialogContent className="max-w-2xl">
+                      <DialogContent className="w-[95vw] max-w-3xl h-[85vh] max-h-[700px] overflow-y-auto p-0 sm:p-6">
                         <DialogHeader>
                           <DialogTitle>Create New Quote</DialogTitle>
                         </DialogHeader>
@@ -895,7 +895,7 @@ export default function Dashboard() {
                           <span className="text-sm font-medium text-gray-900">Add Customer</span>
                         </Button>
                       </DialogTrigger>
-                      <DialogContent className="max-w-2xl">
+                      <DialogContent className="w-[95vw] max-w-3xl h-[85vh] max-h-[700px] overflow-y-auto p-0 sm:p-6">
                         <DialogHeader>
                           <DialogTitle>Add New Customer</DialogTitle>
                         </DialogHeader>
