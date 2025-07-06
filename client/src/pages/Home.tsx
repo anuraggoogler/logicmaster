@@ -68,7 +68,7 @@ export default function Home() {
           <div className="relative flex flex-col w-64 max-w-xs bg-white dark:bg-gray-800 h-full">
             <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
               <h1 className="text-xl font-bold text-gray-900 dark:text-white animate-[pulse-glow_4s_ease-in-out_infinite] transition-all duration-300 hover:scale-105 cursor-pointer">
-                EverFlown
+                EverFlow
               </h1>
               <Button
                 variant="ghost"
