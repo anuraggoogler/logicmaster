@@ -103,21 +103,24 @@ export default function Layout() {
             return (
               <button
                 key={item.id}
-                onClick={() => isEnabled && setActiveTab(item.id)}
+                onClick={isEnabled ? () => setActiveTab(item.id) : undefined}
                 disabled={!isEnabled}
-                className={`flex items-center space-x-3 px-4 py-3 w-full text-left rounded-lg transition-colors ${
+                className={`flex items-center justify-between space-x-3 px-4 py-3 w-full text-left rounded-lg transition-colors ${
                   !isEnabled 
-                    ? 'text-gray-400 dark:text-gray-600 cursor-not-allowed opacity-50' 
+                    ? 'text-gray-300 dark:text-gray-700 cursor-not-allowed opacity-40 bg-gray-100 dark:bg-gray-800' 
                     : isActive 
                       ? 'text-primary bg-blue-50 dark:bg-blue-900/20 font-medium' 
                       : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
+                style={!isEnabled ? { pointerEvents: 'none' } : {}}
               >
-                <Icon className="w-5 h-5" />
-                <span>{item.label}</span>
+                <div className="flex items-center space-x-3">
+                  <Icon className={`w-5 h-5 ${!isEnabled ? 'text-gray-300 dark:text-gray-700' : ''}`} />
+                  <span className={!isEnabled ? 'text-gray-300 dark:text-gray-700' : ''}>{item.label}</span>
+                </div>
                 {!isEnabled && (
-                  <span className="ml-auto text-xs bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-2 py-1 rounded">
-                    Disabled
+                  <span className="text-xs bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400 px-2 py-1 rounded-full font-medium">
+                    Coming Soon
                   </span>
                 )}
               </button>
