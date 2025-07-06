@@ -229,6 +229,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteCustomer(id: number): Promise<void> {
+    // Check if customer has associated orders or invoices
+    const associatedOrders = await db.select().from(orders).where(eq(orders.customerId, id));
+    const associatedInvoices = await db.select().from(invoices).where(eq(invoices.customerId, id));
+    
+    if (associatedOrders.length > 0 || associatedInvoices.length > 0) {
+      throw new Error(`Cannot delete customer with ${associatedOrders.length} orders and ${associatedInvoices.length} invoices. Please delete these records first.`);
+    }
+    
     await db.delete(customers).where(eq(customers.id, id));
   }
 

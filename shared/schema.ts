@@ -106,8 +106,8 @@ export const carriers = pgTable("carriers", {
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   orderNumber: text("order_number").notNull().unique(),
-  customerId: serial("customer_id").references(() => customers.id),
-  leadId: serial("lead_id").references(() => leads.id),
+  customerId: integer("customer_id").references(() => customers.id),
+  leadId: integer("lead_id").references(() => leads.id),
   originCompany: text("origin_company"),
   originAddress: text("origin_address").notNull(),
   originCity: text("origin_city").notNull(),
@@ -132,8 +132,8 @@ export const orders = pgTable("orders", {
 
 export const dispatches = pgTable("dispatches", {
   id: serial("id").primaryKey(),
-  orderId: serial("order_id").references(() => orders.id),
-  carrierId: serial("carrier_id").references(() => carriers.id),
+  orderId: integer("order_id").references(() => orders.id),
+  carrierId: integer("carrier_id").references(() => carriers.id),
   carrierRate: decimal("carrier_rate", { precision: 10, scale: 2 }).notNull(),
   driverName: text("driver_name"),
   driverPhone: text("driver_phone"),
@@ -154,8 +154,8 @@ export const dispatches = pgTable("dispatches", {
 export const quotes = pgTable("quotes", {
   id: serial("id").primaryKey(),
   quoteNumber: text("quote_number").notNull().unique(),
-  leadId: serial("lead_id").references(() => leads.id),
-  customerId: serial("customer_id").references(() => customers.id),
+  leadId: integer("lead_id").references(() => leads.id),
+  customerId: integer("customer_id").references(() => customers.id),
   originCity: text("origin_city").notNull(),
   originState: text("origin_state").notNull(),
   destinationCity: text("destination_city").notNull(),
@@ -178,10 +178,10 @@ export const invoices = pgTable("invoices", {
   id: serial("id").primaryKey(),
   invoiceNumber: text("invoice_number").notNull().unique(),
   type: text("type").notNull(), // customer, carrier
-  customerId: serial("customer_id").references(() => customers.id),
-  carrierId: serial("carrier_id").references(() => carriers.id),
-  orderId: serial("order_id").references(() => orders.id),
-  dispatchId: serial("dispatch_id").references(() => dispatches.id),
+  customerId: integer("customer_id").references(() => customers.id),
+  carrierId: integer("carrier_id").references(() => carriers.id),
+  orderId: integer("order_id").references(() => orders.id),
+  dispatchId: integer("dispatch_id").references(() => dispatches.id),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   status: text("status").default("draft").notNull(), // draft, sent, paid, overdue
   dueDate: date("due_date").notNull(),
@@ -196,10 +196,10 @@ export const followUps = pgTable("follow_ups", {
   title: text("title").notNull(),
   description: text("description"),
   type: text("type").notNull(), // call, email, task, meeting
-  leadId: serial("lead_id").references(() => leads.id),
-  customerId: serial("customer_id").references(() => customers.id),
-  carrierId: serial("carrier_id").references(() => carriers.id),
-  orderId: serial("order_id").references(() => orders.id),
+  leadId: integer("lead_id").references(() => leads.id),
+  customerId: integer("customer_id").references(() => customers.id),
+  carrierId: integer("carrier_id").references(() => carriers.id),
+  orderId: integer("order_id").references(() => orders.id),
   dueDate: timestamp("due_date").notNull(),
   completed: boolean("completed").default(false),
   completedAt: timestamp("completed_at"),
