@@ -298,10 +298,58 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteOrder(id: number): Promise<void> {
-    // First delete any related dispatches
-    await db.delete(dispatches).where(eq(dispatches.orderId, id));
-    // Then delete the order
-    await db.delete(orders).where(eq(orders.id, id));
+    try {
+      // Delete in reverse foreign key order to avoid constraint violations
+      console.log(`Deleting order ${id} and all related records...`);
+      
+      // 1. First, get all dispatches for this order
+      const orderDispatches = await db.select({ id: dispatches.id })
+        .from(dispatches)
+        .where(eq(dispatches.orderId, id));
+      
+      console.log(`Found ${orderDispatches.length} dispatches for order ${id}`);
+      
+      // 2. Delete invoices that reference these dispatches
+      for (const dispatch of orderDispatches) {
+        const deletedInvoices = await db.delete(invoices)
+          .where(eq(invoices.dispatchId, dispatch.id))
+          .returning({ id: invoices.id });
+        console.log(`Deleted ${deletedInvoices.length} invoices for dispatch ${dispatch.id}`);
+      }
+      
+      // 3. Delete invoices that directly reference the order
+      const deletedOrderInvoices = await db.delete(invoices)
+        .where(eq(invoices.orderId, id))
+        .returning({ id: invoices.id });
+      console.log(`Deleted ${deletedOrderInvoices.length} direct order invoices`);
+      
+      // 4. Delete follow-ups related to this order
+      const deletedFollowUps = await db.delete(followUps)
+        .where(eq(followUps.orderId, id))
+        .returning({ id: followUps.id });
+      console.log(`Deleted ${deletedFollowUps.length} follow-ups`);
+      
+      // 5. Delete dispatches for this order
+      const deletedDispatches = await db.delete(dispatches)
+        .where(eq(dispatches.orderId, id))
+        .returning({ id: dispatches.id });
+      console.log(`Deleted ${deletedDispatches.length} dispatches`);
+      
+      // 6. Finally, delete the order itself
+      const deletedOrder = await db.delete(orders)
+        .where(eq(orders.id, id))
+        .returning({ id: orders.id });
+      
+      if (deletedOrder.length > 0) {
+        console.log(`Successfully deleted order ${id}`);
+      } else {
+        console.log(`Order ${id} not found or already deleted`);
+      }
+      
+    } catch (error) {
+      console.error(`Error deleting order ${id}:`, error);
+      throw error;
+    }
   }
 
   async getOrdersWithDetails(): Promise<any[]> {
