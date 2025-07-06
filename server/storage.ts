@@ -194,6 +194,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteLead(id: number): Promise<void> {
+    // Check if lead has associated orders
+    const associatedOrders = await db.select().from(orders).where(eq(orders.leadId, id));
+    
+    if (associatedOrders.length > 0) {
+      throw new Error(`Cannot delete lead with ${associatedOrders.length} associated orders. Please delete the orders first.`);
+    }
+    
     await db.delete(leads).where(eq(leads.id, id));
   }
 
