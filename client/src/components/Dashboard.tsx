@@ -35,9 +35,7 @@ export default function Dashboard() {
     queryKey: ['/api/orders'],
   });
 
-  const { data: urgentTasks = [], isLoading: tasksLoading } = useQuery({
-    queryKey: ['/api/followups/urgent'],
-  });
+
 
   const { data: customers = [] } = useQuery({
     queryKey: ['/api/customers'],
@@ -467,14 +465,7 @@ export default function Dashboard() {
                 </div>
               </DialogContent>
             </Dialog>
-            <div className="relative">
-              <Button variant="ghost" size="sm" className="p-2">
-                <Bell className="w-5 h-5 text-gray-400" />
-                {Array.isArray(urgentTasks) && urgentTasks.length > 0 && (
-                  <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
-                )}
-              </Button>
-            </div>
+
           </div>
         </div>
       </header>
@@ -627,40 +618,8 @@ export default function Dashboard() {
               </Card>
             </div>
 
-            {/* Quick Actions and Urgent Tasks */}
+            {/* Quick Actions */}
             <div className="space-y-6">
-              {/* Urgent Tasks */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Urgent Tasks</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {tasksLoading ? (
-                    <div className="text-center py-4 text-gray-500">Loading tasks...</div>
-                  ) : !Array.isArray(urgentTasks) || urgentTasks.length === 0 ? (
-                    <div className="text-center py-4 text-gray-500">
-                      No urgent tasks at the moment.
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {Array.isArray(urgentTasks) && urgentTasks.slice(0, 3).map((task: any) => (
-                        <div key={task.id} className="flex items-start space-x-3">
-                          <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${
-                            task.priority === 'urgent' ? 'bg-red-500' : 
-                            task.priority === 'high' ? 'bg-yellow-500' : 'bg-blue-500'
-                          }`}></div>
-                          <div className="flex-1">
-                            <p className="text-sm font-medium text-gray-900">{task.title}</p>
-                            <p className="text-xs text-gray-500">
-                              Due {new Date(task.dueDate).toLocaleDateString()}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
 
               {/* Quick Actions Panel */}
               <Card>

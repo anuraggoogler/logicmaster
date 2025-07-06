@@ -33,13 +33,7 @@ const navigationItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3, component: Dashboard },
   { id: 'leads', label: 'Leads & Quotes', icon: UserPlus, component: LeadsQuotes },
   { id: 'customers', label: 'Customer List', icon: Users, component: CustomerList },
-  { id: 'carriers', label: 'Carriers', icon: TruckIcon, component: CarrierList },
   { id: 'orders', label: 'Order List', icon: ClipboardList, component: OrderList },
-  { id: 'dispatch', label: 'Dispatch List', icon: Route, component: DispatchList },
-  { id: 'tracing', label: 'Tracing', icon: MapPin, component: Tracing },
-  { id: 'invoices', label: 'Invoices', icon: File, component: Invoices },
-  { id: 'followup', label: 'Follow Up', icon: Bell, component: FollowUp },
-  { id: 'users', label: 'User Management', icon: Settings, component: UserManagement, requiresAdmin: true },
 ];
 
 export default function Layout() {
@@ -47,13 +41,8 @@ export default function Layout() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const permissions = getUserPermissions(user);
   
-  // Filter navigation items based on user permissions
-  const filteredNavigationItems = navigationItems.filter(item => {
-    if (item.requiresAdmin) {
-      return permissions.canManageUsers;
-    }
-    return true;
-  });
+  // All navigation items are available for core modules
+  const filteredNavigationItems = navigationItems;
   
   const ActiveComponent = filteredNavigationItems.find(item => item.id === activeTab)?.component || Dashboard;
 
