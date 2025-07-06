@@ -29,19 +29,21 @@ import FollowUp from "./FollowUp";
 import UserManagement from "../pages/UserManagement";
 import { getUserPermissions } from "../lib/acl";
 
-// Configuration: Enable/Disable Modules
+// Configuration: Enable/Disable Modules - Version 2.0
 const MODULE_CONFIG = {
   dashboard: true,    // Always enabled
   leads: true,        // Core module
   customers: true,    // Core module  
   orders: true,       // Core module
-  carriers: false,    // Disabled
-  dispatch: false,    // Disabled
-  tracing: false,     // Disabled
-  invoices: false,    // Disabled
-  followup: false,    // Disabled
-  users: false,       // Disabled
+  carriers: false,    // DISABLED - Should show "Coming Soon"
+  dispatch: false,    // DISABLED - Should show "Coming Soon"
+  tracing: false,     // DISABLED - Should show "Coming Soon"
+  invoices: false,    // DISABLED - Should show "Coming Soon"
+  followup: false,    // DISABLED - Should show "Coming Soon"
+  users: false,       // DISABLED - Should show "Coming Soon"
 };
+
+console.log('MODULE_CONFIG loaded:', MODULE_CONFIG);
 
 const navigationItems = [
   { id: 'dashboard', label: 'Dashboard', icon: BarChart3, component: Dashboard, enabled: MODULE_CONFIG.dashboard },
@@ -100,6 +102,8 @@ export default function Layout() {
             const isActive = activeTab === item.id;
             const isEnabled = item.enabled;
             
+            console.log(`Navigation item: ${item.id}, enabled: ${isEnabled}`);
+            
             return (
               <button
                 key={item.id}
@@ -118,9 +122,13 @@ export default function Layout() {
                   <Icon className={`w-5 h-5 ${!isEnabled ? 'text-gray-300 dark:text-gray-700' : ''}`} />
                   <span className={!isEnabled ? 'text-gray-300 dark:text-gray-700' : ''}>{item.label}</span>
                 </div>
-                {!isEnabled && (
+                {!isEnabled ? (
                   <span className="text-xs bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400 px-2 py-1 rounded-full font-medium">
-                    Coming Soon
+                    🚧 Disabled
+                  </span>
+                ) : (
+                  <span className="text-xs bg-green-100 dark:bg-green-900 text-green-600 dark:text-green-400 px-2 py-1 rounded-full font-medium">
+                    ✓ Active
                   </span>
                 )}
               </button>
