@@ -57,6 +57,58 @@ export default function QuoteManagement() {
     },
   });
 
+  const convertToOrderMutation = useMutation({
+    mutationFn: async (quote: Quote) => {
+      const orderData = {
+        orderNumber: `ORD-${Date.now()}`,
+        customerId: quote.customerId,
+        leadId: quote.leadId,
+        originAddress: "",
+        originCity: quote.originCity,
+        originState: quote.originState,
+        originZipCode: "",
+        destinationAddress: "",
+        destinationCity: quote.destinationCity,
+        destinationState: quote.destinationState,
+        destinationZipCode: "",
+        pickupDate: quote.pickupDate,
+        equipmentType: quote.equipmentType,
+        weight: quote.weight?.toString() || "",
+        commodity: quote.commodity || "",
+        customerRate: quote.quotedRate.toString(),
+        status: "needs_truck",
+      };
+      const res = await apiRequest("POST", "/api/orders", orderData);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
+      toast({
+        title: "Success",
+        description: "Quote converted to order successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to convert quote to order",
+        variant: "destructive",
+      });
+    },
+  });
+
   const downloadPdf = async (quoteId: number) => {
     try {
       const response = await fetch(`/api/quotes/${quoteId}/pdf`);
@@ -196,6 +248,19 @@ export default function QuoteManagement() {
                 </div>
 
                 <div className="flex justify-end space-x-2 pt-2">
+                  {quote.status === "accepted" && (
+                    <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => convertToOrderMutation.mutate(quote)}
+                        disabled={convertToOrderMutation.isPending}
+                        className="border-blue-300 dark:border-blue-600 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                      >
+                        <Truck className="w-4 h-4" />
+                      </Button>
+                    </motion.div>
+                  )}
                   <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
                     <Button
                       variant="outline"

@@ -30,8 +30,8 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
     resolver: zodResolver(insertOrderSchema),
     defaultValues: {
       orderNumber: `ORD-${Date.now()}`,
-      customerId: undefined,
-      leadId: undefined,
+      customerId: null,
+      leadId: null,
       originCompany: "",
       originAddress: "",
       originCity: "",
@@ -151,7 +151,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                     <FormItem>
                       <FormLabel>Origin Company</FormLabel>
                       <FormControl>
-                        <Input {...field} />
+                        <Input {...field} value={field.value || ""} onChange={field.onChange} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -225,7 +225,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                     <FormItem>
                       <FormLabel>Destination Company</FormLabel>
                       <FormControl>
-                        <Input {...field} />
+                        <Input {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
