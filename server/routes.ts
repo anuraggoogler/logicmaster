@@ -226,6 +226,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const orderData = insertOrderSchema.parse(req.body);
       console.log(`[AUDIT] User ${(req as any).user?.username} creating order from quote:`, orderData);
+      
+      // Validate foreign key references before creating order
+      if (orderData.customerId) {
+        const customer = await storage.getCustomer(orderData.customerId);
+        if (!customer) {
+          return res.status(400).json({ message: "Invalid customer ID - customer does not exist" });
+        }
+      }
+      
+      if (orderData.leadId) {
+        const lead = await storage.getLead(orderData.leadId);
+        if (!lead) {
+          console.log(`Lead ID ${orderData.leadId} not found, setting to null`);
+          orderData.leadId = null; // Set to null if lead doesn't exist
+        }
+      }
+      
       const order = await storage.createOrder(orderData);
       
       // If order is created from a quote, update quote status to 'accepted'
@@ -325,6 +342,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/dispatches", isAuthenticated, async (req, res) => {
     try {
       const dispatchData = insertDispatchSchema.parse(req.body);
+      
+      // Validate foreign key references
+      if (dispatchData.orderId) {
+        const order = await storage.getOrder(dispatchData.orderId);
+        if (!order) {
+          return res.status(400).json({ message: "Invalid order ID - order does not exist" });
+        }
+      }
+      
+      if (dispatchData.carrierId) {
+        const carrier = await storage.getCarrier(dispatchData.carrierId);
+        if (!carrier) {
+          return res.status(400).json({ message: "Invalid carrier ID - carrier does not exist" });
+        }
+      }
+      
+      console.log(`[AUDIT] User ${(req as any).user?.username} creating dispatch:`, dispatchData);
       const dispatch = await storage.createDispatch(dispatchData);
       res.status(201).json(dispatch);
     } catch (error) {
@@ -352,7 +386,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               customerId: order.customerId,
               orderId: order.id,
               dispatchId: dispatch.id,
-              amount: order.customerRate || 0,
+              amount: (order.customerRate || 0).toString(),
               status: 'sent',
               dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 30 days from now
               notes: `Invoice for completed order ${order.orderNumber}`
@@ -392,14 +426,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Clean up numeric fields - convert empty strings to null
       const cleanedData = { ...quoteData };
       
-      if (cleanedData.amount === '' || cleanedData.amount === undefined) {
-        delete cleanedData.amount;
-      }
       if (cleanedData.distance === '' || cleanedData.distance === undefined) {
         delete cleanedData.distance;
       }
       if (cleanedData.weight === '' || cleanedData.weight === undefined) {
         delete cleanedData.weight;
+      }
+      
+      // Validate foreign key references
+      if (cleanedData.leadId) {
+        const lead = await storage.getLead(cleanedData.leadId);
+        if (!lead) {
+          console.log(`Lead ID ${cleanedData.leadId} not found, setting to null`);
+          cleanedData.leadId = null;
+        }
+      }
+      
+      if (cleanedData.customerId) {
+        const customer = await storage.getCustomer(cleanedData.customerId);
+        if (!customer) {
+          return res.status(400).json({ message: "Invalid customer ID - customer does not exist" });
+        }
       }
       
       console.log(`[AUDIT] User ${(req as any).user?.username} creating quote:`, cleanedData);
@@ -418,13 +465,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Clean up numeric fields - convert empty strings to null
       const cleanedData = { ...quoteData };
-      const numericFields = ['amount', 'distance', 'weight'];
       
-      numericFields.forEach(field => {
-        if (cleanedData[field] === '' || cleanedData[field] === undefined) {
-          delete cleanedData[field];
-        }
-      });
+      if (cleanedData.distance === '' || cleanedData.distance === undefined) {
+        delete cleanedData.distance;
+      }
+      if (cleanedData.weight === '' || cleanedData.weight === undefined) {
+        delete cleanedData.weight;
+      }
       
       console.log(`[AUDIT] User ${(req as any).user?.username} updating quote ${id}:`, cleanedData);
       const quote = await storage.updateQuote(id, cleanedData);
@@ -461,6 +508,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/invoices", isAuthenticated, async (req, res) => {
     try {
       const invoiceData = insertInvoiceSchema.parse(req.body);
+      
+      // Validate foreign key references
+      if (invoiceData.customerId) {
+        const customer = await storage.getCustomer(invoiceData.customerId);
+        if (!customer) {
+          return res.status(400).json({ message: "Invalid customer ID - customer does not exist" });
+        }
+      }
+      
+      if (invoiceData.carrierId) {
+        const carrier = await storage.getCarrier(invoiceData.carrierId);
+        if (!carrier) {
+          return res.status(400).json({ message: "Invalid carrier ID - carrier does not exist" });
+        }
+      }
+      
+      if (invoiceData.orderId) {
+        const order = await storage.getOrder(invoiceData.orderId);
+        if (!order) {
+          return res.status(400).json({ message: "Invalid order ID - order does not exist" });
+        }
+      }
+      
+      if (invoiceData.dispatchId) {
+        const dispatch = await storage.getDispatch(invoiceData.dispatchId);
+        if (!dispatch) {
+          return res.status(400).json({ message: "Invalid dispatch ID - dispatch does not exist" });
+        }
+      }
+      
+      console.log(`[AUDIT] User ${(req as any).user?.username} creating invoice:`, invoiceData);
       const invoice = await storage.createInvoice(invoiceData);
       res.status(201).json(invoice);
     } catch (error) {
@@ -694,6 +772,45 @@ Generated on: ${new Date().toLocaleString()}
   app.post("/api/followups", isAuthenticated, async (req, res) => {
     try {
       const followUpData = insertFollowUpSchema.parse(req.body);
+      
+      // Validate foreign key references
+      if (followUpData.leadId) {
+        const lead = await storage.getLead(followUpData.leadId);
+        if (!lead) {
+          console.log(`Lead ID ${followUpData.leadId} not found, setting to null`);
+          followUpData.leadId = null;
+        }
+      }
+      
+      if (followUpData.customerId) {
+        const customer = await storage.getCustomer(followUpData.customerId);
+        if (!customer) {
+          return res.status(400).json({ message: "Invalid customer ID - customer does not exist" });
+        }
+      }
+      
+      if (followUpData.carrierId) {
+        const carrier = await storage.getCarrier(followUpData.carrierId);
+        if (!carrier) {
+          return res.status(400).json({ message: "Invalid carrier ID - carrier does not exist" });
+        }
+      }
+      
+      if (followUpData.orderId) {
+        const order = await storage.getOrder(followUpData.orderId);
+        if (!order) {
+          return res.status(400).json({ message: "Invalid order ID - order does not exist" });
+        }
+      }
+      
+      if (followUpData.assignedTo) {
+        const user = await storage.getUser(followUpData.assignedTo);
+        if (!user) {
+          return res.status(400).json({ message: "Invalid user ID - user does not exist" });
+        }
+      }
+      
+      console.log(`[AUDIT] User ${(req as any).user?.username} creating follow-up:`, followUpData);
       const followUp = await storage.createFollowUp(followUpData);
       res.status(201).json(followUp);
     } catch (error) {
