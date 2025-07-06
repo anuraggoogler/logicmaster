@@ -95,6 +95,16 @@ export default function Layout() {
           </div>
         </div>
 
+        {/* Debug Info */}
+        <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800">
+          <div className="text-xs text-yellow-800 dark:text-yellow-200">
+            <div>Debug: Module Config Status</div>
+            <div>Dashboard: {MODULE_CONFIG.dashboard ? 'ON' : 'OFF'}</div>
+            <div>Carriers: {MODULE_CONFIG.carriers ? 'ON' : 'OFF'}</div>
+            <div>Dispatch: {MODULE_CONFIG.dispatch ? 'ON' : 'OFF'}</div>
+          </div>
+        </div>
+
         {/* Navigation Menu */}
         <nav className="flex-1 p-4 space-y-2">
           {filteredNavigationItems.map((item) => {
@@ -102,7 +112,18 @@ export default function Layout() {
             const isActive = activeTab === item.id;
             const isEnabled = item.enabled;
             
-            console.log(`Navigation item: ${item.id}, enabled: ${isEnabled}`);
+            // Debug: Log each item's state
+            console.log(`Navigation item: ${item.id}, enabled: ${isEnabled}, config: ${MODULE_CONFIG[item.id as keyof typeof MODULE_CONFIG]}`);
+            
+            // Force debug - if carriers is disabled, this should show in console
+            if (item.id === 'carriers') {
+              console.log('CARRIERS DEBUG:', {
+                id: item.id,
+                enabled: isEnabled,
+                moduleConfig: MODULE_CONFIG.carriers,
+                shouldBeDisabled: !MODULE_CONFIG.carriers
+              });
+            }
             
             return (
               <button
@@ -121,6 +142,8 @@ export default function Layout() {
                 <div className="flex items-center space-x-3">
                   <Icon className={`w-5 h-5 ${!isEnabled ? 'text-gray-300 dark:text-gray-700' : ''}`} />
                   <span className={!isEnabled ? 'text-gray-300 dark:text-gray-700' : ''}>{item.label}</span>
+                  {/* Debug display */}
+                  <span className="text-xs text-gray-500">[{isEnabled ? 'ON' : 'OFF'}]</span>
                 </div>
                 {!isEnabled ? (
                   <span className="text-xs bg-red-100 dark:bg-red-900 text-red-600 dark:text-red-400 px-2 py-1 rounded-full font-medium">
