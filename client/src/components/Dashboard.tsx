@@ -59,10 +59,13 @@ export default function Dashboard() {
     destinationState: '',
     destinationZipCode: '',
     pickupDate: '',
+    deliveryDate: '',
     customerRate: '',
     weight: '',
     commodity: '',
-    equipmentType: 'Dry Van'
+    equipmentType: 'Dry Van',
+    status: 'needs_truck',
+    specialInstructions: ''
   });
 
   const [leadForm, setLeadForm] = useState({
@@ -135,10 +138,13 @@ export default function Dashboard() {
         destinationState: '',
         destinationZipCode: '',
         pickupDate: '',
+        deliveryDate: '',
         customerRate: '',
         weight: '',
         commodity: '',
-        equipmentType: 'Dry Van'
+        equipmentType: 'Dry Van',
+        status: 'needs_truck',
+        specialInstructions: ''
       });
       toast({ title: "Success", description: "Order created successfully" });
     },
@@ -457,6 +463,40 @@ export default function Dashboard() {
                       value={orderForm.commodity}
                       onChange={(e) => setOrderForm({...orderForm, commodity: e.target.value})}
                       placeholder="General Freight"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="deliveryDate">Delivery Date</Label>
+                    <Input
+                      type="date"
+                      value={orderForm.deliveryDate}
+                      onChange={(e) => setOrderForm({...orderForm, deliveryDate: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="status">Status *</Label>
+                    <Select 
+                      value={orderForm.status} 
+                      onValueChange={(value) => setOrderForm({...orderForm, status: value})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="needs_truck">Needs Truck</SelectItem>
+                        <SelectItem value="dispatched">Dispatched</SelectItem>
+                        <SelectItem value="in_transit">In Transit</SelectItem>
+                        <SelectItem value="delivered">Delivered</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2 col-span-2">
+                    <Label htmlFor="specialInstructions">Special Instructions</Label>
+                    <Textarea
+                      value={orderForm.specialInstructions}
+                      onChange={(e) => setOrderForm({...orderForm, specialInstructions: e.target.value})}
+                      placeholder="Any special handling instructions..."
+                      rows={3}
                     />
                   </div>
                 </div>

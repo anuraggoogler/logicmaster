@@ -30,7 +30,8 @@ export default function OrderList() {
     equipmentType: '',
     rate: '',
     pickupDate: '',
-    deliveryDate: ''
+    deliveryDate: '',
+    status: ''
   });
 
   const { data: orders = [], isLoading } = useQuery({
@@ -77,7 +78,8 @@ export default function OrderList() {
       equipmentType: order.equipmentType || '',
       rate: order.rate || '',
       pickupDate: order.pickupDate || '',
-      deliveryDate: order.deliveryDate || ''
+      deliveryDate: order.deliveryDate || '',
+      status: order.status || ''
     });
     setEditModalOpen(true);
   };
@@ -395,6 +397,23 @@ export default function OrderList() {
                   required
                 />
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="status">Status *</Label>
+              <Select 
+                value={editForm.status} 
+                onValueChange={(value) => setEditForm({...editForm, status: value})}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="needs_truck">Needs Truck</SelectItem>
+                  <SelectItem value="dispatched">Dispatched</SelectItem>
+                  <SelectItem value="in_transit">In Transit</SelectItem>
+                  <SelectItem value="delivered">Delivered</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <div className="flex justify-end space-x-2">
