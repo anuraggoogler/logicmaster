@@ -24,7 +24,7 @@ import { ThemeProvider } from "next-themes";
 
 function Router() {
   const { user, isLoading } = useAuth();
-  
+
   console.log("Router: user =", user, "isLoading =", isLoading);
 
   if (isLoading) {
@@ -50,16 +50,16 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/leads" component={LeadsPage} />
           <Route path="/quotes" component={QuotesPage} />
-          <Route path="/leads-quotes" component={LeadsQuotes} />
+          {/* <Route path="/leads-quotes" component={LeadsQuotes} /> */}
           <Route path="/customers" component={CustomerList} />
-          <Route path="/carriers" component={CarrierList} />
+          {/* <Route path="/carriers" component={CarrierList} /> */}
           <Route path="/orders" component={OrderList} />
-          <Route path="/dispatches" component={DispatchList} />
+          {/* <Route path="/dispatches" component={DispatchList} /> */}
           <Route path="/invoices" component={InvoicesPage} />
-          <Route path="/followups" component={FollowUp} />
-          <Route path="/users" component={UserManagement} />
-          <Route path="/profile" component={ProfilePage} />
-          <Route path="/settings" component={SettingsPage} />
+          {/* <Route path="/followups" component={FollowUp} /> */}
+          {/* <Route path="/users" component={UserManagement} /> */}
+          {/* <Route path="/profile" component={ProfilePage} /> */}
+          {/* <Route path="/settings" component={SettingsPage} /> */}
         </>
       )}
       <Route component={NotFound} />
@@ -69,7 +69,7 @@ function Router() {
 
 function App() {
   console.log("App component rendering");
-  
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider

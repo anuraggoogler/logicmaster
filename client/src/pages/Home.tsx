@@ -4,19 +4,23 @@ import { Route, Switch, Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { getUserPermissions, getRoleDisplayName, getRoleBadgeColor } from "@/lib/acl";
-import { 
-  LayoutDashboard, 
-  Users, 
-  Truck, 
-  Package, 
-  FileText, 
-  DollarSign, 
+import {
+  getUserPermissions,
+  getRoleDisplayName,
+  getRoleBadgeColor,
+} from "@/lib/acl";
+import {
+  LayoutDashboard,
+  Users,
+  Truck,
+  Package,
+  FileText,
+  DollarSign,
   CheckSquare,
   User,
   LogOut,
   Menu,
-  X
+  X,
 } from "lucide-react";
 import Dashboard from "@/components/Dashboard";
 import LeadManagement from "@/components/LeadManagement";
@@ -39,11 +43,11 @@ export default function Home() {
     { path: "/leads", icon: Users, label: "Leads" },
     { path: "/quotes", icon: FileText, label: "Quotes" },
     { path: "/customers", icon: Users, label: "Customers" },
-    { path: "/carriers", icon: Truck, label: "Carriers" },
+    // { path: "/carriers", icon: Truck, label: "Carriers" },
     { path: "/orders", icon: Package, label: "Orders" },
-    { path: "/dispatches", icon: CheckSquare, label: "Dispatches" },
+    // { path: "/dispatches", icon: CheckSquare, label: "Dispatches" },
     { path: "/invoices", icon: DollarSign, label: "Invoices" },
-    { path: "/followups", icon: CheckSquare, label: "Follow-ups" },
+    // { path: "/followups", icon: CheckSquare, label: "Follow-ups" },
   ];
 
   const isActive = (path: string) => {
@@ -57,10 +61,15 @@ export default function Home() {
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black opacity-50" onClick={() => setSidebarOpen(false)} />
+          <div
+            className="absolute inset-0 bg-black opacity-50"
+            onClick={() => setSidebarOpen(false)}
+          />
           <div className="relative flex flex-col w-64 max-w-xs bg-white dark:bg-gray-800 h-full">
             <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">EverFlown</h1>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white animate-[pulse-glow_4s_ease-in-out_infinite] transition-all duration-300 hover:scale-105 cursor-pointer">
+                EverFlown
+              </h1>
               <Button
                 variant="ghost"
                 size="sm"
@@ -94,7 +103,9 @@ export default function Home() {
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex lg:flex-col lg:w-64 lg:bg-white lg:dark:bg-gray-800 lg:border-r lg:border-gray-200 lg:dark:border-gray-700">
         <div className="flex items-center h-16 px-6 border-b border-gray-200 dark:border-gray-700">
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white">EverFlown Logistics</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white animate-[float_6s_ease-in-out_infinite] hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300 cursor-pointer">
+            EverFlown Logistics
+          </h1>
         </div>
         <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
           {navItems.map((item) => (
@@ -116,7 +127,7 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
+        {/* Header user auth content */}
         <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
@@ -128,9 +139,22 @@ export default function Home() {
               >
                 <Menu className="w-5 h-5" />
               </Button>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                {navItems.find(item => isActive(item.path))?.label || "Dashboard"}
-              </h2>
+              {/* Animated Truck Component */}
+              <div className="relative overflow-hidden h-8 w-32 mr-4">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="animate-[truck-drive_8s_ease-in-out_infinite] flex items-center">
+                    <Truck className="w-6 h-6 text-blue-600 dark:text-blue-400 animate-[truck-bounce_2s_ease-in-out_infinite] filter drop-shadow-sm" />
+                    <div className="ml-1 flex space-x-1">
+                      <div className="w-1 h-1 bg-gray-400 rounded-full animate-[exhaust_1s_ease-in-out_infinite]" />
+                      <div className="w-1 h-1 bg-gray-300 rounded-full animate-[exhaust_1s_ease-in-out_infinite] opacity-75" style={{ animationDelay: '0.2s' }} />
+                      <div className="w-1 h-1 bg-gray-200 rounded-full animate-[exhaust_1s_ease-in-out_infinite] opacity-50" style={{ animationDelay: '0.4s' }} />
+                    </div>
+                  </div>
+                </div>
+                {/* Floating elements */}
+                <div className="absolute top-0 left-8 w-1 h-1 bg-blue-300 rounded-full animate-[float_3s_ease-in-out_infinite] opacity-60" style={{ animationDelay: '1s' }} />
+                <div className="absolute top-1 right-4 w-1 h-1 bg-green-300 rounded-full animate-[float_4s_ease-in-out_infinite] opacity-40" style={{ animationDelay: '2s' }} />
+              </div>
             </div>
             <div className="flex items-center gap-4">
               <ThemeToggle />
@@ -142,7 +166,9 @@ export default function Home() {
                       <span className="text-sm text-gray-700 dark:text-gray-300">
                         {user.firstName || user.username || "User"}
                       </span>
-                      <span className={`px-2 py-1 text-xs rounded-full ${getRoleBadgeColor(user.role)}`}>
+                      <span
+                        className={`px-2 py-1 text-xs rounded-full ${getRoleBadgeColor(user.role)}`}
+                      >
                         {getRoleDisplayName(user.role)}
                       </span>
                     </CardContent>
