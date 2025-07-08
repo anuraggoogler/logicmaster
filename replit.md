@@ -130,6 +130,11 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 6, 2025: **CASCADE DELETION**: Implemented proper cascade deletion for leads and customers with related data cleanup
 - July 6, 2025: **GSAP ANIMATIONS**: Added GSAP delete animations for improved user experience
 - July 6, 2025: **FORM VALIDATION FIXES**: Resolved type errors in order creation forms by adding proper data transformation
+- July 8, 2025: **LEAD FORM UPDATES**: Updated origin/destination fields to shipper/consignee terminology for industry standard
+- July 8, 2025: **ENHANCED VALIDATIONS**: Added comprehensive form validation with better error messages and placeholders
+- July 8, 2025: **PARTY POPPER ANIMATIONS**: Added celebration animations for successful lead creation and order delivery
+- July 8, 2025: **LEAD CONVERSION**: Added "Convert to Order" button with party popper animation for lead conversion success
+- July 8, 2025: **DATABASE SCHEMA**: Updated leads table columns from origin/destination to shipper/consignee nomenclature
 
 ## Changelog
 - June 16, 2025. Initial setup

@@ -11,6 +11,7 @@ import { Plus, Search, TriangleAlert, Truck, Route, CheckCircle, Edit, Trash2 } 
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import AddOrderModal from "./modals/AddOrderModal";
+import PartyPopperAnimation from "@/components/PartyPopperAnimation";
 
 export default function OrderList() {
   const [isAddOrderModalOpen, setIsAddOrderModalOpen] = useState(false);
@@ -18,6 +19,7 @@ export default function OrderList() {
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [showPartyPopper, setShowPartyPopper] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -43,10 +45,17 @@ export default function OrderList() {
       const res = await apiRequest('PUT', `/api/orders/${data.id}`, data);
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
       setEditModalOpen(false);
-      toast({ title: "Success", description: "Order updated successfully" });
+      
+      // Show party popper if order was delivered
+      if (data.status === "delivered") {
+        setShowPartyPopper(true);
+        toast({ title: "🎉 Order Delivered!", description: "Congratulations! Order has been successfully delivered." });
+      } else {
+        toast({ title: "Success", description: "Order updated successfully" });
+      }
     },
     onError: (error: any) => {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -429,6 +438,11 @@ export default function OrderList() {
           </div>
         </DialogContent>
       </Dialog>
+      
+      <PartyPopperAnimation 
+        isVisible={showPartyPopper} 
+        onComplete={() => setShowPartyPopper(false)} 
+      />
     </>
   );
 }

@@ -46,10 +46,10 @@ export const leads = pgTable("leads", {
   contactPerson: text("contact_person").notNull(),
   email: text("email").notNull(),
   phone: text("phone").notNull(),
-  originCity: text("origin_city"),
-  originState: text("origin_state"),
-  destinationCity: text("destination_city"),
-  destinationState: text("destination_state"),
+  shipperCity: text("shipper_city"),
+  shipperState: text("shipper_state"),
+  consigneeCity: text("consignee_city"),
+  consigneeState: text("consignee_state"),
   pickupDate: date("pickup_date"),
   equipmentType: text("equipment_type"),
   notes: text("notes"),
@@ -310,11 +310,21 @@ export const followUpsRelations = relations(followUps, ({ one }) => ({
   }),
 }));
 
-// Insert Schemas
+// Insert Schemas with Enhanced Validations
 export const insertLeadSchema = createInsertSchema(leads).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  companyName: z.string().min(2, "Company name must be at least 2 characters").max(100, "Company name must be less than 100 characters"),
+  contactPerson: z.string().min(2, "Contact person must be at least 2 characters").max(50, "Contact person must be less than 50 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  phone: z.string().min(10, "Phone number must be at least 10 characters").max(20, "Phone number must be less than 20 characters"),
+  shipperCity: z.string().optional(),
+  shipperState: z.string().optional(),
+  consigneeCity: z.string().optional(),
+  consigneeState: z.string().optional(),
+  notes: z.string().max(500, "Notes must be less than 500 characters").optional(),
 });
 
 export const insertCustomerSchema = createInsertSchema(customers).omit({

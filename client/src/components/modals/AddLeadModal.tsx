@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import PartyPopperAnimation from "@/components/PartyPopperAnimation";
 
 interface AddLeadModalProps {
   open: boolean;
@@ -19,6 +21,7 @@ interface AddLeadModalProps {
 export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [showPartyPopper, setShowPartyPopper] = useState(false);
 
   const form = useForm<InsertLead>({
     resolver: zodResolver(insertLeadSchema),
@@ -27,10 +30,10 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
       contactPerson: "",
       email: "",
       phone: "",
-      originCity: "",
-      originState: "",
-      destinationCity: "",
-      destinationState: "",
+      shipperCity: "",
+      shipperState: "",
+      consigneeCity: "",
+      consigneeState: "",
       pickupDate: "",
       equipmentType: "",
       notes: "",
@@ -44,12 +47,15 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/leads'] });
+      setShowPartyPopper(true);
       toast({
         title: "Success",
         description: "Lead created successfully",
       });
       form.reset();
-      onOpenChange(false);
+      setTimeout(() => {
+        onOpenChange(false);
+      }, 2000);
     },
     onError: () => {
       toast({
@@ -81,7 +87,7 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                   <FormItem>
                     <FormLabel>Company Name *</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input placeholder="e.g., ABC Logistics Inc." {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -94,7 +100,7 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                   <FormItem>
                     <FormLabel>Contact Person *</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input placeholder="e.g., John Smith" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -107,7 +113,7 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                   <FormItem>
                     <FormLabel>Email *</FormLabel>
                     <FormControl>
-                      <Input type="email" {...field} />
+                      <Input type="email" placeholder="e.g., john.smith@company.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -120,7 +126,7 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                   <FormItem>
                     <FormLabel>Phone *</FormLabel>
                     <FormControl>
-                      <Input type="tel" {...field} />
+                      <Input type="tel" placeholder="e.g., (555) 123-4567" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -133,12 +139,12 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
-                  name="originCity"
+                  name="shipperCity"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Origin City</FormLabel>
+                      <FormLabel>Shipper City</FormLabel>
                       <FormControl>
-                        <Input {...field} />
+                        <Input placeholder="e.g., Los Angeles" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -146,12 +152,12 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                 />
                 <FormField
                   control={form.control}
-                  name="originState"
+                  name="shipperState"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Origin State</FormLabel>
+                      <FormLabel>Shipper State</FormLabel>
                       <FormControl>
-                        <Input {...field} />
+                        <Input placeholder="e.g., CA" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -159,12 +165,12 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                 />
                 <FormField
                   control={form.control}
-                  name="destinationCity"
+                  name="consigneeCity"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Destination City</FormLabel>
+                      <FormLabel>Consignee City</FormLabel>
                       <FormControl>
-                        <Input {...field} />
+                        <Input placeholder="e.g., New York" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -172,12 +178,12 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                 />
                 <FormField
                   control={form.control}
-                  name="destinationState"
+                  name="consigneeState"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Destination State</FormLabel>
+                      <FormLabel>Consignee State</FormLabel>
                       <FormControl>
-                        <Input {...field} />
+                        <Input placeholder="e.g., NY" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -270,6 +276,11 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
           </form>
         </Form>
       </DialogContent>
+      
+      <PartyPopperAnimation 
+        isVisible={showPartyPopper} 
+        onComplete={() => setShowPartyPopper(false)} 
+      />
     </Dialog>
   );
 }

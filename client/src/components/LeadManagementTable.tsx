@@ -17,7 +17,8 @@ import {
   ArrowUp,
   ArrowDown,
   Save,
-  X
+  X,
+  CheckCircle
 } from "lucide-react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
@@ -49,6 +50,7 @@ import AddLeadModal from "./modals/AddLeadModal";
 import DeleteConfirmModal from "./modals/DeleteConfirmModal";
 import type { Lead } from "@shared/schema";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import PartyPopperAnimation from "@/components/PartyPopperAnimation";
 
 type SortDirection = "asc" | "desc" | null;
 
@@ -64,6 +66,7 @@ export default function LeadManagementTable() {
   const [followUpDates, setFollowUpDates] = useState<{ [key: number]: string }>({});
   const [sortConfig, setSortConfig] = useState<SortConfig>({ key: "createdAt", direction: "desc" });
   const [showFollowUpSection, setShowFollowUpSection] = useState(false);
+  const [showPartyPopper, setShowPartyPopper] = useState(false);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -150,6 +153,39 @@ export default function LeadManagementTable() {
       toast({
         title: "Error",
         description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const convertToOrderMutation = useMutation({
+    mutationFn: async (leadId: number) => {
+      const res = await apiRequest("PUT", `/api/leads/${leadId}`, { status: "won" });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
+      setShowPartyPopper(true);
+      toast({
+        title: "🎉 Lead Converted!",
+        description: "Congratulations! Lead has been successfully converted to an order.",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: error.message || "Failed to convert lead",
         variant: "destructive",
       });
     },
@@ -413,12 +449,14 @@ export default function LeadManagementTable() {
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">
-                        {lead.originCity && lead.originState && (
-                          <div>{lead.originCity}, {lead.originState}</div>
+                        {lead.shipperCity && lead.shipperState && (
+                          <div>
+                            <span className="font-medium text-blue-600 dark:text-blue-400">Shipper:</span> {lead.shipperCity}, {lead.shipperState}
+                          </div>
                         )}
-                        {lead.destinationCity && lead.destinationState && (
+                        {lead.consigneeCity && lead.consigneeState && (
                           <div className="text-gray-500 dark:text-gray-400">
-                            → {lead.destinationCity}, {lead.destinationState}
+                            <span className="font-medium text-green-600 dark:text-green-400">Consignee:</span> {lead.consigneeCity}, {lead.consigneeState}
                           </div>
                         )}
                       </div>
@@ -472,6 +510,16 @@ export default function LeadManagementTable() {
                         <Button
                           size="sm"
                           variant="outline"
+                          onClick={() => convertToOrderMutation.mutate(lead.id)}
+                          disabled={convertToOrderMutation.isPending || lead.status === "won"}
+                          className="text-green-600 hover:text-green-700 border-green-200 hover:bg-green-50"
+                          title="Convert to Order"
+                        >
+                          <CheckCircle className="w-3 h-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
                           onClick={() => setDeletingLead(lead)}
                         >
                           <Trash2 className="w-3 h-3" />
@@ -499,6 +547,11 @@ export default function LeadManagementTable() {
         title="Delete Lead"
         description={`Are you sure you want to delete the lead "${deletingLead?.companyName}"? This action cannot be undone.`}
         isLoading={deleteLeadMutation.isPending}
+      />
+      
+      <PartyPopperAnimation 
+        isVisible={showPartyPopper} 
+        onComplete={() => setShowPartyPopper(false)} 
       />
     </div>
   );
