@@ -34,7 +34,18 @@ export default function PartyPopperAnimation({ isVisible, onComplete }: PartyPop
         onComplete?.();
       }, 3000);
 
-      return () => clearTimeout(timer);
+      // Force close after 5 seconds if animation gets stuck
+      const forceCloseTimer = setTimeout(() => {
+        if (confettiRef.current) {
+          confettiRef.current.innerHTML = '';
+        }
+        onComplete?.();
+      }, 5000);
+
+      return () => {
+        clearTimeout(timer);
+        clearTimeout(forceCloseTimer);
+      };
     }
   }, [isVisible, onComplete]);
 

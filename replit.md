@@ -135,6 +135,8 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 8, 2025: **PARTY POPPER ANIMATIONS**: Added celebration animations for successful lead creation and order delivery
 - July 8, 2025: **LEAD CONVERSION**: Added "Convert to Order" button with party popper animation for lead conversion success
 - July 8, 2025: **DATABASE SCHEMA**: Updated leads table columns from origin/destination to shipper/consignee nomenclature
+- July 8, 2025: **EDIT LEAD FEATURE**: Added comprehensive edit lead functionality with modal form supporting all lead fields
+- July 8, 2025: **ANIMATION FIX**: Fixed party popper animation stuck issue with force close mechanism after 5 seconds
 
 ## Changelog
 - June 16, 2025. Initial setup

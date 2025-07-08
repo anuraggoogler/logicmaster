@@ -47,6 +47,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import AddLeadModal from "./modals/AddLeadModal";
+import EditLeadModal from "./modals/EditLeadModal";
 import DeleteConfirmModal from "./modals/DeleteConfirmModal";
 import type { Lead } from "@shared/schema";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -61,6 +62,7 @@ interface SortConfig {
 
 export default function LeadManagementTable() {
   const [showAddLead, setShowAddLead] = useState(false);
+  const [editingLead, setEditingLead] = useState<Lead | null>(null);
   const [deletingLead, setDeletingLead] = useState<Lead | null>(null);
   const [editingFollowUp, setEditingFollowUp] = useState<{ [key: number]: boolean }>({});
   const [followUpDates, setFollowUpDates] = useState<{ [key: number]: string }>({});
@@ -510,6 +512,15 @@ export default function LeadManagementTable() {
                         <Button
                           size="sm"
                           variant="outline"
+                          onClick={() => setEditingLead(lead)}
+                          className="text-blue-600 hover:text-blue-700 border-blue-200 hover:bg-blue-50"
+                          title="Edit Lead"
+                        >
+                          <Edit className="w-3 h-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
                           onClick={() => convertToOrderMutation.mutate(lead.id)}
                           disabled={convertToOrderMutation.isPending || lead.status === "won"}
                           className="text-green-600 hover:text-green-700 border-green-200 hover:bg-green-50"
@@ -539,6 +550,14 @@ export default function LeadManagementTable() {
         open={showAddLead}
         onOpenChange={setShowAddLead}
       />
+
+      {editingLead && (
+        <EditLeadModal
+          isOpen={!!editingLead}
+          onClose={() => setEditingLead(null)}
+          lead={editingLead}
+        />
+      )}
 
       <DeleteConfirmModal
         open={!!deletingLead}
