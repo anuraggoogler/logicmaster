@@ -103,14 +103,81 @@ export default function OrderList() {
     setEditModalOpen(true);
   };
 
-  const handleUpdateOrder = () => {
-    if (selectedOrder) {
-      updateOrderMutation.mutate({ 
-        id: selectedOrder.id, 
-        ...editForm,
-        rate: parseFloat(editForm.rate) || 0
-      });
+  const validateEditForm = () => {
+    const errors: Record<string, string> = {};
+    
+    // Required field validation
+    if (!editForm.customerName?.trim()) {
+      errors.customerName = "Customer name is required";
     }
+    
+    if (!editForm.shipperCity?.trim()) {
+      errors.shipperCity = "Shipper city is required";
+    }
+    
+    if (!editForm.shipperState?.trim()) {
+      errors.shipperState = "Shipper state is required";
+    }
+    
+    if (!editForm.consigneeCity?.trim()) {
+      errors.consigneeCity = "Consignee city is required";
+    }
+    
+    if (!editForm.consigneeState?.trim()) {
+      errors.consigneeState = "Consignee state is required";
+    }
+    
+    if (!editForm.equipmentType?.trim()) {
+      errors.equipmentType = "Equipment type is required";
+    }
+    
+    if (!editForm.rate || parseFloat(editForm.rate) <= 0) {
+      errors.rate = "Rate must be greater than 0";
+    }
+    
+    if (!editForm.pickupDate) {
+      errors.pickupDate = "Pickup date is required";
+    }
+    
+    if (!editForm.deliveryDate) {
+      errors.deliveryDate = "Delivery date is required";
+    }
+    
+    // Date validation
+    if (editForm.pickupDate && editForm.deliveryDate) {
+      const pickupDate = new Date(editForm.pickupDate);
+      const deliveryDate = new Date(editForm.deliveryDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (pickupDate < today) {
+        errors.pickupDate = "Pickup date cannot be in the past";
+      }
+      
+      if (deliveryDate <= pickupDate) {
+        errors.deliveryDate = "Delivery date must be after pickup date";
+      }
+    }
+    
+    return errors;
+  };
+
+  const handleUpdateOrder = () => {
+    if (!selectedOrder) return;
+    
+    const validationErrors = validateEditForm();
+    if (Object.keys(validationErrors).length > 0) {
+      // Show first error
+      const firstError = Object.values(validationErrors)[0];
+      toast({ title: "Validation Error", description: firstError, variant: "destructive" });
+      return;
+    }
+    
+    updateOrderMutation.mutate({ 
+      id: selectedOrder.id, 
+      ...editForm,
+      rate: parseFloat(editForm.rate) || 0
+    });
   };
 
   const handleDeleteOrder = (id: number) => {

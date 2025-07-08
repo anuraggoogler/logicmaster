@@ -257,7 +257,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const transformedData = {
         ...rawData,
         weight: rawData.weight ? rawData.weight.toString() : null,
-        rate: rawData.rate ? parseFloat(rawData.rate) : null,
+        rate: rawData.rate ? rawData.rate.toString() : null,
         // Map origin/destination to shipper/consignee if needed
         shipperCity: rawData.originCity || rawData.shipperCity,
         shipperState: rawData.originState || rawData.shipperState,
@@ -314,7 +314,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const transformedData = {
         ...req.body,
         weight: req.body.weight ? req.body.weight.toString() : null,
-        rate: req.body.rate ? parseFloat(req.body.rate) : null,
+        rate: req.body.rate ? req.body.rate.toString() : null,
         // Map origin/destination to shipper/consignee if needed
         shipperCity: req.body.originCity || req.body.shipperCity,
         shipperState: req.body.originState || req.body.shipperState,

@@ -153,6 +153,8 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 8, 2025: **BACKEND DATA VALIDATION**: Fixed validation errors and added robust data transformation for order updates
 - July 8, 2025: **SHIPPER/CONSIGNEE TERMINOLOGY**: Updated all references from origin/destination to shipper/consignee format
 - July 8, 2025: **FORM VALIDATION**: Added comprehensive form validation with proper error handling and data corruption prevention
+- July 8, 2025: **ORDER FORM FIXES**: Fixed critical order creation/update validation errors with proper data type handling
+- July 8, 2025: **COMPREHENSIVE VALIDATION**: Added complete frontend form validation for all order fields with error messages
 
 ## Changelog
 - June 16, 2025. Initial setup
