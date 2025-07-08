@@ -156,6 +156,9 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 8, 2025: **ORDER FORM FIXES**: Fixed critical order creation/update validation errors with proper data type handling
 - July 8, 2025: **COMPREHENSIVE VALIDATION**: Added complete frontend form validation for all order fields with error messages
 - July 8, 2025: **PURCHASE ORDER FIELD**: Added purchase order field to orders table with full UI integration in cards and table views
+- July 8, 2025: **MULTIPLE STOPS REDESIGN**: Completely rebuilt AddOrderModal with support for multiple pickup/dropoff locations
+- July 8, 2025: **DYNAMIC STOP MANAGEMENT**: Added dynamic form fields for unlimited pickup and dropoff stops with validation
+- July 8, 2025: **ENHANCED ORDER FORM**: Professional card-based layout with auto-generated order numbers and comprehensive field validation
 
 ## Changelog
 - June 16, 2025. Initial setup
