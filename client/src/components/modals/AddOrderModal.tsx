@@ -442,10 +442,10 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
           companyName: stop.companyName,
           contactPerson: stop.contactPerson || null,
           phone: stop.phone || null,
-          email: stop.email || null,
+          email: formatEmail(stop.email),
           address: stop.address,
           city: stop.city,
-          state: stop.state,
+          state: formatState(stop.state),
           zipCode: stop.zipCode || null,
           scheduledDate: stop.scheduledDate || null,
           notes: stop.notes || null,
@@ -458,10 +458,10 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
           companyName: stop.companyName,
           contactPerson: stop.contactPerson || null,
           phone: stop.phone || null,
-          email: stop.email || null,
+          email: formatEmail(stop.email),
           address: stop.address,
           city: stop.city,
-          state: stop.state,
+          state: formatState(stop.state),
           zipCode: stop.zipCode || null,
           scheduledDate: stop.scheduledDate || null,
           notes: stop.notes || null,
@@ -471,7 +471,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
 
       // Create all stops
       for (const stop of allStops) {
-        await apiRequest("POST", "/api/order-stops", stop);
+        await apiRequest("POST", `/api/orders/${order.id}/stops`, stop);
       }
 
       return order;

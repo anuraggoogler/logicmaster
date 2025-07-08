@@ -228,8 +228,8 @@ export default function OrderList() {
 
   // Group stops by pickup/delivery pairs
   const groupOrderStops = (stops: any[]) => {
-    const pickups = stops.filter(stop => stop.type === 'pickup');
-    const deliveries = stops.filter(stop => stop.type === 'delivery');
+    const pickups = stops.filter(stop => stop.stopType === 'pickup');
+    const deliveries = stops.filter(stop => stop.stopType === 'dropoff');
     
     const pairs = [];
     const maxPairs = Math.max(pickups.length, deliveries.length);
@@ -605,7 +605,7 @@ export default function OrderList() {
                                                     Pickup:
                                                   </span>
                                                   <span className="text-gray-600 dark:text-gray-400 truncate">
-                                                    {pair.pickup?.address || 'Not assigned'}
+                                                    {pair.pickup ? `${pair.pickup.address}, ${pair.pickup.city}, ${pair.pickup.state}` : 'Not assigned'}
                                                   </span>
                                                   {pair.pickup && (
                                                     <Badge variant="outline" className={`text-xs ml-auto flex-shrink-0 ${
@@ -623,7 +623,7 @@ export default function OrderList() {
                                                     Delivery:
                                                   </span>
                                                   <span className="text-gray-600 dark:text-gray-400 truncate">
-                                                    {pair.delivery?.address || 'Not assigned'}
+                                                    {pair.delivery ? `${pair.delivery.address}, ${pair.delivery.city}, ${pair.delivery.state}` : 'Not assigned'}
                                                   </span>
                                                   {pair.delivery && (
                                                     <Badge variant="outline" className={`text-xs ml-auto flex-shrink-0 ${

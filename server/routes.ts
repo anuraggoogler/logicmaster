@@ -366,12 +366,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/orders/:orderId/stops", isAuthenticated, async (req, res) => {
     try {
       const orderId = parseInt(req.params.orderId);
+      console.log(`Creating order stop for order ${orderId}:`, req.body);
       const orderStopData = insertOrderStopSchema.parse({ ...req.body, orderId });
+      console.log(`Parsed order stop data:`, orderStopData);
       const orderStop = await storage.createOrderStop(orderStopData);
+      console.log(`Created order stop:`, orderStop);
       res.status(201).json(orderStop);
     } catch (error) {
       console.error("Error creating order stop:", error);
-      res.status(400).json({ message: "Failed to create order stop" });
+      if (error instanceof Error) {
+        console.error("Error details:", error.message);
+      }
+      res.status(400).json({ message: "Failed to create order stop", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 
