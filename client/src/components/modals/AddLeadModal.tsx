@@ -198,6 +198,19 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                 />
                 <FormField
                   control={form.control}
+                  name="followUpDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Follow-up Date</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="equipmentType"
                   render={({ field }) => (
                     <FormItem>

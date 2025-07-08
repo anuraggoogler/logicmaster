@@ -23,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import Dashboard from "@/components/Dashboard";
-import LeadManagement from "@/components/LeadManagement";
+import LeadManagementTable from "@/components/LeadManagementTable";
 import QuoteManagement from "@/components/QuoteManagement";
 import CustomerList from "@/components/CustomerList";
 import CarrierList from "@/components/CarrierList";
@@ -205,7 +205,7 @@ export default function Home() {
         <main className="flex-1 overflow-auto">
           <Switch>
             <Route path="/" component={Dashboard} />
-            <Route path="/leads" component={LeadManagement} />
+            <Route path="/leads" component={LeadManagementTable} />
             <Route path="/quotes" component={QuoteManagement} />
             <Route path="/customers" component={CustomerList} />
             <Route path="/carriers" component={CarrierList} />

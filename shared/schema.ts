@@ -54,6 +54,7 @@ export const leads = pgTable("leads", {
   equipmentType: text("equipment_type"),
   notes: text("notes"),
   status: text("status").default("new").notNull(), // new, contacted, quoted, won, lost
+  followUpDate: date("follow_up_date"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
