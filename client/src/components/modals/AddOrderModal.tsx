@@ -49,7 +49,7 @@ const stopSchema = z.object({
   email: z.string().email("Invalid email format").optional().or(z.literal("")),
   address: z.string().min(1, "Address is required"),
   city: z.string().min(1, "City is required"),
-  state: z.string().min(1, "State is required"),
+  state: z.string().min(1, "State is required").max(2, "State must be 2 characters").transform((val) => val.toUpperCase()),
   zipCode: z.string().optional(),
   scheduledDate: z.string().optional(),
   notes: z.string().optional(),
@@ -239,7 +239,16 @@ const StopCard = ({
               <FormItem>
                 <FormLabel>State *</FormLabel>
                 <FormControl>
-                  <Input {...field} placeholder="CA" maxLength={2} />
+                  <Input 
+                    {...field} 
+                    placeholder="CA" 
+                    maxLength={2}
+                    value={field.value?.toUpperCase() || ""}
+                    onChange={(e) => {
+                      const value = e.target.value.toUpperCase().slice(0, 2);
+                      field.onChange(value);
+                    }}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -375,6 +384,18 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
 
   const createOrderMutation = useMutation({
     mutationFn: async (data: OrderFormData) => {
+      // Helper function to validate and format state
+      const formatState = (state: string): string => {
+        if (!state || state.length === 0) return "";
+        return state.toUpperCase().slice(0, 2);
+      };
+
+      // Helper function to validate and format email
+      const formatEmail = (email: string): string | null => {
+        if (!email || email.trim() === "") return null;
+        return email.trim();
+      };
+
       // Transform data for backend
       const orderData = {
         orderNumber: data.orderNumber,
@@ -383,26 +404,26 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
         equipmentType: data.equipmentType,
         weight: data.weight.toString(),
         commodity: data.commodity,
-        rate: data.rate,
+        rate: Number(data.rate), // Ensure rate is a number
         status: data.status,
         specialInstructions: data.specialInstructions || null,
         // For now, use the first pickup and dropoff for the main order fields
         shipperName: data.pickupStops[0]?.companyName || "",
         shipperAddress: data.pickupStops[0]?.address || "",
         shipperCity: data.pickupStops[0]?.city || "",
-        shipperState: data.pickupStops[0]?.state || "",
+        shipperState: formatState(data.pickupStops[0]?.state || ""),
         shipperZipCode: data.pickupStops[0]?.zipCode || null,
         shipperContact: data.pickupStops[0]?.contactPerson || null,
         shipperPhone: data.pickupStops[0]?.phone || null,
-        shipperEmail: data.pickupStops[0]?.email || null,
+        shipperEmail: formatEmail(data.pickupStops[0]?.email || ""),
         consigneeName: data.dropoffStops[0]?.companyName || "",
         consigneeAddress: data.dropoffStops[0]?.address || "",
         consigneeCity: data.dropoffStops[0]?.city || "",
-        consigneeState: data.dropoffStops[0]?.state || "",
+        consigneeState: formatState(data.dropoffStops[0]?.state || ""),
         consigneeZipCode: data.dropoffStops[0]?.zipCode || null,
         consigneeContact: data.dropoffStops[0]?.contactPerson || null,
         consigneePhone: data.dropoffStops[0]?.phone || null,
-        consigneeEmail: data.dropoffStops[0]?.email || null,
+        consigneeEmail: formatEmail(data.dropoffStops[0]?.email || ""),
         pickupDate: data.pickupStops[0]?.scheduledDate || null,
         deliveryDate: data.dropoffStops[0]?.scheduledDate || null,
       };

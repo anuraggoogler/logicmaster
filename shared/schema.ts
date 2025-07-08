@@ -399,11 +399,11 @@ export const insertOrderSchema = createInsertSchema(orders).omit({
   createdAt: true,
   updatedAt: true,
 }).extend({
-  shipperEmail: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
-  consigneeEmail: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
-  shipperState: z.string().length(2, "State must be 2 characters").optional().or(z.literal("")),
-  consigneeState: z.string().length(2, "State must be 2 characters").optional().or(z.literal("")),
-  rate: z.number().min(0, "Rate must be greater than or equal to 0"),
+  shipperEmail: z.string().email("Please enter a valid email address").optional().or(z.literal("")).or(z.null()),
+  consigneeEmail: z.string().email("Please enter a valid email address").optional().or(z.literal("")).or(z.null()),
+  shipperState: z.string().max(2, "State must be 2 characters").transform((val) => val ? val.toUpperCase() : "").optional().or(z.literal("")),
+  consigneeState: z.string().max(2, "State must be 2 characters").transform((val) => val ? val.toUpperCase() : "").optional().or(z.literal("")),
+  rate: z.union([z.number(), z.string()]).transform((val) => typeof val === 'string' ? parseFloat(val) : val).pipe(z.number().min(0, "Rate must be greater than or equal to 0")),
   weight: z.string().optional(),
 });
 
