@@ -8,16 +8,108 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Plus, Search, Edit, Trash2, MapPin, Calendar, Package, Navigation, ChevronDown, ChevronUp, Truck, MoreVertical, X, DollarSign } from "lucide-react";
+import { Plus, Search, Edit, Trash2, MapPin, Calendar, Package, Navigation, ChevronDown, ChevronUp, Truck, MoreVertical, X, DollarSign, Route } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import AddOrderModal from "./modals/AddOrderModal";
 import { format } from "date-fns";
 
+// Component to display route details for mobile view
+function MobileRouteDetails({ orderId }: { orderId: number }) {
+  const { data: orderStops = [], isLoading } = useQuery({
+    queryKey: [`/api/orders/${orderId}/stops`],
+    enabled: !!orderId,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+        <div className="text-sm text-gray-500 dark:text-gray-400">Loading route details...</div>
+      </div>
+    );
+  }
+
+  if (!orderStops || orderStops.length === 0) {
+    return (
+      <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+        <div className="text-sm text-gray-500 dark:text-gray-400">No route details available</div>
+      </div>
+    );
+  }
+
+  const pickups = orderStops.filter((stop: any) => stop.stopType === 'pickup');
+  const dropoffs = orderStops.filter((stop: any) => stop.stopType === 'dropoff');
+
+  return (
+    <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg space-y-3">
+      <h4 className="font-medium text-sm text-gray-900 dark:text-white">Route Details</h4>
+      
+      {/* Pickup Stops */}
+      {pickups.length > 0 && (
+        <div className="space-y-2">
+          <div className="text-xs font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1">
+            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            Pickup Locations ({pickups.length})
+          </div>
+          {pickups.map((stop: any, index: number) => (
+            <div key={stop.id} className="ml-3 text-xs text-gray-600 dark:text-gray-400">
+              <div className="flex items-center gap-2">
+                <span className="font-medium">{index + 1}.</span>
+                <span>{stop.companyName}</span>
+                <Badge variant="outline" className="text-xs">
+                  {stop.status}
+                </Badge>
+              </div>
+              <div className="ml-4 text-gray-500 dark:text-gray-500">
+                {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+              </div>
+              {stop.scheduledDate && (
+                <div className="ml-4 text-gray-500 dark:text-gray-500">
+                  Scheduled: {format(new Date(stop.scheduledDate), 'MMM dd, yyyy')}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Dropoff Stops */}
+      {dropoffs.length > 0 && (
+        <div className="space-y-2">
+          <div className="text-xs font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1">
+            <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+            Dropoff Locations ({dropoffs.length})
+          </div>
+          {dropoffs.map((stop: any, index: number) => (
+            <div key={stop.id} className="ml-3 text-xs text-gray-600 dark:text-gray-400">
+              <div className="flex items-center gap-2">
+                <span className="font-medium">{index + 1}.</span>
+                <span>{stop.companyName}</span>
+                <Badge variant="outline" className="text-xs">
+                  {stop.status}
+                </Badge>
+              </div>
+              <div className="ml-4 text-gray-500 dark:text-gray-500">
+                {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+              </div>
+              {stop.scheduledDate && (
+                <div className="ml-4 text-gray-500 dark:text-gray-500">
+                  Scheduled: {format(new Date(stop.scheduledDate), 'MMM dd, yyyy')}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function OrderList() {
   const [isAddOrderModalOpen, setIsAddOrderModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [expandedOrderId, setExpandedOrderId] = useState<number | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -419,6 +511,20 @@ export default function OrderList() {
                           <span>{formatDate(order.deliveryDate)}</span>
                         </div>
                       </div>
+                      
+                      {/* Route Details Toggle */}
+                      <Collapsible open={expandedOrderId === order.id} onOpenChange={(open) => setExpandedOrderId(open ? order.id : null)}>
+                        <CollapsibleTrigger asChild>
+                          <Button variant="ghost" size="sm" className="w-full justify-center mt-2 text-xs">
+                            <Route className="w-3 h-3 mr-1" />
+                            {expandedOrderId === order.id ? "Hide Route Details" : "Show Route Details"}
+                            {expandedOrderId === order.id ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
+                          </Button>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <MobileRouteDetails orderId={order.id} />
+                        </CollapsibleContent>
+                      </Collapsible>
                     </div>
                   </CardContent>
                 </Card>
