@@ -253,7 +253,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      const orderData = insertOrderSchema.parse(rawData);
+      // Transform and validate the data
+      const transformedData = {
+        ...rawData,
+        weight: rawData.weight ? rawData.weight.toString() : null,
+        rate: rawData.rate ? parseFloat(rawData.rate) : null,
+        // Map origin/destination to shipper/consignee if needed
+        shipperCity: rawData.originCity || rawData.shipperCity,
+        shipperState: rawData.originState || rawData.shipperState,
+        consigneeCity: rawData.destinationCity || rawData.consigneeCity,
+        consigneeState: rawData.destinationState || rawData.consigneeState,
+      };
+      
+      // Remove old field names if they exist
+      delete transformedData.originCity;
+      delete transformedData.originState;
+      delete transformedData.destinationCity;
+      delete transformedData.destinationState;
+      
+      const orderData = insertOrderSchema.parse(transformedData);
       console.log(`[AUDIT] User ${(req as any).user?.username} creating order:`, orderData);
       
       const order = await storage.createOrder(orderData);
@@ -291,12 +309,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/orders/:id", isAuthenticated, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const orderData = insertOrderSchema.partial().parse(req.body);
+      
+      // Transform and validate the data
+      const transformedData = {
+        ...req.body,
+        weight: req.body.weight ? req.body.weight.toString() : null,
+        rate: req.body.rate ? parseFloat(req.body.rate) : null,
+        // Map origin/destination to shipper/consignee if needed
+        shipperCity: req.body.originCity || req.body.shipperCity,
+        shipperState: req.body.originState || req.body.shipperState,
+        consigneeCity: req.body.destinationCity || req.body.consigneeCity,
+        consigneeState: req.body.destinationState || req.body.consigneeState,
+      };
+      
+      // Remove old field names if they exist
+      delete transformedData.originCity;
+      delete transformedData.originState;
+      delete transformedData.destinationCity;
+      delete transformedData.destinationState;
+      
+      const orderData = insertOrderSchema.partial().parse(transformedData);
       const order = await storage.updateOrder(id, orderData);
       res.json(order);
     } catch (error) {
       console.error("Error updating order:", error);
-      res.status(400).json({ message: "Failed to update order" });
+      res.status(400).json({ message: "Failed to update order", error: error.message });
     }
   });
 

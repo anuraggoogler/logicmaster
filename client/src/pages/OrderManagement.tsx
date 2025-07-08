@@ -35,10 +35,10 @@ export default function OrderManagement() {
 
   const [editForm, setEditForm] = useState({
     customerName: '',
-    originCity: '',
-    originState: '',
-    destinationCity: '',
-    destinationState: '',
+    shipperCity: '',
+    shipperState: '',
+    consigneeCity: '',
+    consigneeState: '',
     equipmentType: '',
     rate: '',
     pickupDate: '',
@@ -100,10 +100,10 @@ export default function OrderManagement() {
     setSelectedOrder(order);
     setEditForm({
       customerName: order.customerName || '',
-      originCity: order.originCity || '',
-      originState: order.originState || '',
-      destinationCity: order.destinationCity || '',
-      destinationState: order.destinationState || '',
+      shipperCity: order.shipperCity || order.originCity || '',
+      shipperState: order.shipperState || order.originState || '',
+      consigneeCity: order.consigneeCity || order.destinationCity || '',
+      consigneeState: order.consigneeState || order.destinationState || '',
       equipmentType: order.equipmentType || '',
       rate: order.rate?.toString() || '',
       pickupDate: order.pickupDate || '',
@@ -197,6 +197,8 @@ export default function OrderManagement() {
   const filteredOrders = orders.filter((order: any) => {
     const matchesSearch = order.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          order.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         order.shipperCity?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         order.consigneeCity?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          order.originCity?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          order.destinationCity?.toLowerCase().includes(searchTerm.toLowerCase());
     
@@ -417,9 +419,9 @@ export default function OrderManagement() {
                         {/* Route */}
                         <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
                           <MapPin className="w-4 h-4 text-gray-400" />
-                          <span className="truncate">{order.originCity || 'Unknown'}, {order.originState || 'Unknown'}</span>
+                          <span className="truncate">{order.shipperCity || order.originCity || 'Unknown'}, {order.shipperState || order.originState || 'Unknown'}</span>
                           <Navigation className="w-4 h-4 text-gray-400 rotate-90" />
-                          <span className="truncate">{order.destinationCity || 'Unknown'}, {order.destinationState || 'Unknown'}</span>
+                          <span className="truncate">{order.consigneeCity || order.destinationCity || 'Unknown'}, {order.consigneeState || order.destinationState || 'Unknown'}</span>
                         </div>
 
                         {/* Progress */}
@@ -614,18 +616,18 @@ export default function OrderManagement() {
                 <h3 className="text-lg font-semibold mb-4">Route Information</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
-                    <h4 className="font-medium mb-2">Origin</h4>
+                    <h4 className="font-medium mb-2">Shipper</h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {selectedOrder.originCity || 'Unknown'}, {selectedOrder.originState || 'Unknown'}
+                      {selectedOrder.shipperCity || selectedOrder.originCity || 'Unknown'}, {selectedOrder.shipperState || selectedOrder.originState || 'Unknown'}
                     </p>
                     <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                       Pickup: {formatDate(selectedOrder.pickupDate)}
                     </p>
                   </div>
                   <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
-                    <h4 className="font-medium mb-2">Destination</h4>
+                    <h4 className="font-medium mb-2">Consignee</h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {selectedOrder.destinationCity || 'Unknown'}, {selectedOrder.destinationState || 'Unknown'}
+                      {selectedOrder.consigneeCity || selectedOrder.destinationCity || 'Unknown'}, {selectedOrder.consigneeState || selectedOrder.destinationState || 'Unknown'}
                     </p>
                     <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                       Delivery: {formatDate(selectedOrder.deliveryDate)}
@@ -689,38 +691,38 @@ export default function OrderManagement() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="originCity">Origin City</Label>
+              <Label htmlFor="shipperCity">Shipper City</Label>
               <Input
-                id="originCity"
-                value={editForm.originCity}
-                onChange={(e) => setEditForm({...editForm, originCity: e.target.value})}
+                id="shipperCity"
+                value={editForm.shipperCity}
+                onChange={(e) => setEditForm({...editForm, shipperCity: e.target.value})}
                 className="mt-1"
               />
             </div>
             <div>
-              <Label htmlFor="originState">Origin State</Label>
+              <Label htmlFor="shipperState">Shipper State</Label>
               <Input
-                id="originState"
-                value={editForm.originState}
-                onChange={(e) => setEditForm({...editForm, originState: e.target.value})}
+                id="shipperState"
+                value={editForm.shipperState}
+                onChange={(e) => setEditForm({...editForm, shipperState: e.target.value})}
                 className="mt-1"
               />
             </div>
             <div>
-              <Label htmlFor="destinationCity">Destination City</Label>
+              <Label htmlFor="consigneeCity">Consignee City</Label>
               <Input
-                id="destinationCity"
-                value={editForm.destinationCity}
-                onChange={(e) => setEditForm({...editForm, destinationCity: e.target.value})}
+                id="consigneeCity"
+                value={editForm.consigneeCity}
+                onChange={(e) => setEditForm({...editForm, consigneeCity: e.target.value})}
                 className="mt-1"
               />
             </div>
             <div>
-              <Label htmlFor="destinationState">Destination State</Label>
+              <Label htmlFor="consigneeState">Consignee State</Label>
               <Input
-                id="destinationState"
-                value={editForm.destinationState}
-                onChange={(e) => setEditForm({...editForm, destinationState: e.target.value})}
+                id="consigneeState"
+                value={editForm.consigneeState}
+                onChange={(e) => setEditForm({...editForm, consigneeState: e.target.value})}
                 className="mt-1"
               />
             </div>
