@@ -6,10 +6,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Plus, Search, Edit, Trash2, MapPin, Calendar, Package, Navigation, ChevronDown, ChevronUp, Truck, Eye, MoreVertical, X } from "lucide-react";
+import { Plus, Search, Edit, Trash2, MapPin, Calendar, Package, Navigation, ChevronDown, ChevronUp, Truck, MoreVertical, X, DollarSign } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -53,7 +52,7 @@ export default function OrderList() {
       setEditModalOpen(false);
       
       if (data.status === "delivered") {
-        toast({ title: "🎉 Order Delivered!", description: "Congratulations! Order has been successfully delivered." });
+        toast({ title: "Order Delivered!", description: "Order has been successfully delivered." });
       } else {
         toast({ title: "Success", description: "Order updated successfully" });
       }
@@ -96,7 +95,7 @@ export default function OrderList() {
       destinationCity: order.destinationCity || '',
       destinationState: order.destinationState || '',
       equipmentType: order.equipmentType || '',
-      rate: order.rate || '',
+      rate: order.rate?.toString() || '',
       pickupDate: order.pickupDate || '',
       deliveryDate: order.deliveryDate || '',
       status: order.status || ''
@@ -106,7 +105,11 @@ export default function OrderList() {
 
   const handleUpdateOrder = () => {
     if (selectedOrder) {
-      updateOrderMutation.mutate({ id: selectedOrder.id, ...editForm });
+      updateOrderMutation.mutate({ 
+        id: selectedOrder.id, 
+        ...editForm,
+        rate: parseFloat(editForm.rate) || 0
+      });
     }
   };
 
@@ -118,29 +121,31 @@ export default function OrderList() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "pending": return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400";
-      case "in_transit": return "bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400";
-      case "delivered": return "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400";
-      case "cancelled": return "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400";
-      default: return "bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400";
+      case "pending": return "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-800";
+      case "in_transit": return "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800";
+      case "delivered": return "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800";
+      case "cancelled": return "bg-red-100 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800";
+      default: return "bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800";
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case "pending": return <Calendar className="w-4 h-4" />;
-      case "in_transit": return <Truck className="w-4 h-4" />;
-      case "delivered": return <Package className="w-4 h-4" />;
-      case "cancelled": return <X className="w-4 h-4" />;
-      default: return <Calendar className="w-4 h-4" />;
+      case "pending": return <Calendar className="w-3 h-3" />;
+      case "in_transit": return <Truck className="w-3 h-3" />;
+      case "delivered": return <Package className="w-3 h-3" />;
+      case "cancelled": return <X className="w-3 h-3" />;
+      default: return <Calendar className="w-3 h-3" />;
     }
   };
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amount: number | string) => {
+    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    if (isNaN(numAmount)) return '$0.00';
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
-    }).format(amount);
+    }).format(numAmount);
   };
 
   const formatDate = (dateString: string) => {
@@ -150,6 +155,24 @@ export default function OrderList() {
     } catch {
       return '-';
     }
+  };
+
+  // Group stops by pickup/delivery pairs
+  const groupOrderStops = (stops: any[]) => {
+    const pickups = stops.filter(stop => stop.type === 'pickup');
+    const deliveries = stops.filter(stop => stop.type === 'delivery');
+    
+    const pairs = [];
+    const maxPairs = Math.max(pickups.length, deliveries.length);
+    
+    for (let i = 0; i < maxPairs; i++) {
+      pairs.push({
+        pickup: pickups[i] || null,
+        delivery: deliveries[i] || null
+      });
+    }
+    
+    return pairs;
   };
 
   const filteredOrders = orders.filter((order: any) => {
@@ -176,16 +199,19 @@ export default function OrderList() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 p-4 sm:p-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Orders</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Orders</h1>
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Manage freight orders and track shipments
           </p>
         </div>
-        <Button onClick={() => setIsAddOrderModalOpen(true)} className="bg-blue-600 hover:bg-blue-700">
+        <Button 
+          onClick={() => setIsAddOrderModalOpen(true)} 
+          className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
+        >
           <Plus className="w-4 h-4 mr-2" />
           New Order
         </Button>
@@ -194,7 +220,7 @@ export default function OrderList() {
       {/* Filters */}
       <Card>
         <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4">
             <div className="flex-1">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -222,10 +248,90 @@ export default function OrderList() {
         </CardContent>
       </Card>
 
-      {/* Orders Table */}
-      <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center justify-between">
+      {/* Mobile Card View */}
+      <div className="block sm:hidden space-y-4">
+        {filteredOrders.map((order: any) => (
+          <Card key={order.id} className="overflow-hidden">
+            <CardHeader className="pb-3">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center space-x-2">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                  <CardTitle className="text-sm font-medium">{order.orderNumber}</CardTitle>
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                      <MoreVertical className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleEditOrder(order)}>
+                      <Edit className="w-4 h-4 mr-2" />
+                      Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      onClick={() => handleDeleteOrder(order.id)}
+                      className="text-red-600 dark:text-red-400"
+                    >
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+              <div className="space-y-2">
+                <div className="text-sm font-medium text-gray-900 dark:text-white">
+                  {order.customerName || 'Unknown Customer'}
+                </div>
+                <Badge className={`${getStatusColor(order.status)} flex items-center gap-1 w-fit`}>
+                  {getStatusIcon(order.status)}
+                  {order.status?.replace('_', ' ').toUpperCase() || 'UNKNOWN'}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2 text-sm">
+                  <MapPin className="w-4 h-4 text-gray-400" />
+                  <span className="text-gray-600 dark:text-gray-400">
+                    {order.originCity || 'Unknown'}, {order.originState || 'Unknown'}
+                  </span>
+                  <Navigation className="w-4 h-4 text-gray-400 rotate-90" />
+                  <span className="text-gray-600 dark:text-gray-400">
+                    {order.destinationCity || 'Unknown'}, {order.destinationState || 'Unknown'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <DollarSign className="w-4 h-4 text-green-600" />
+                    <span className="text-sm font-medium text-green-600 dark:text-green-400">
+                      {formatCurrency(order.rate || 0)}
+                    </span>
+                  </div>
+                  <Badge variant="outline" className="text-xs">
+                    {order.equipmentType || 'N/A'}
+                  </Badge>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-400">
+                  <div>
+                    <span className="block">Pickup:</span>
+                    <span className="font-medium">{formatDate(order.pickupDate)}</span>
+                  </div>
+                  <div>
+                    <span className="block">Delivery:</span>
+                    <span className="font-medium">{formatDate(order.deliveryDate)}</span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Desktop Table View */}
+      <div className="hidden sm:block">
+        <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center gap-2">
               <Package className="w-5 h-5 text-gray-600 dark:text-gray-400" />
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -233,205 +339,232 @@ export default function OrderList() {
               </h2>
             </div>
           </div>
-        </div>
-        
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 dark:bg-gray-800">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-12">
-                  
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Order #
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Customer
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Route
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Equipment
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Rate
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Pickup Date
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Delivery Date
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
-              {filteredOrders.map((order: any) => (
-                <Collapsible key={order.id} open={expandedOrder === order.id}>
-                  <tr className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <CollapsibleTrigger
-                        onClick={() => toggleExpansion(order.id)}
-                        className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors"
-                      >
-                        {expandedOrder === order.id ? (
-                          <ChevronUp className="w-4 h-4 text-gray-500" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4 text-gray-500" />
-                        )}
-                      </CollapsibleTrigger>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                        <span className="text-sm font-medium text-gray-900 dark:text-white">
-                          {order.orderNumber}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900 dark:text-white">
-                        {order.customerName}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                        <MapPin className="w-4 h-4" />
-                        <span>{order.originCity}, {order.originState}</span>
-                        <Navigation className="w-4 h-4 rotate-90" />
-                        <span>{order.destinationCity}, {order.destinationState}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <Badge variant="outline" className="text-xs">
-                        {order.equipmentType}
-                      </Badge>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm font-medium text-green-600 dark:text-green-400">
-                        {formatCurrency(order.rate)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">
-                        {formatDate(order.pickupDate)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">
-                        {formatDate(order.deliveryDate)}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <Badge className={`${getStatusColor(order.status)} flex items-center gap-1 w-fit`}>
-                        {getStatusIcon(order.status)}
-                        {order.status.replace('_', ' ').toUpperCase()}
-                      </Badge>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleEditOrder(order)}>
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem 
-                            onClick={() => handleDeleteOrder(order.id)}
-                            className="text-red-600 dark:text-red-400"
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </td>
-                  </tr>
-                  
-                  <CollapsibleContent asChild>
-                    <tr>
-                      <td colSpan={10} className="px-6 py-4 bg-gray-50 dark:bg-gray-800/50">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          <div>
-                            <h4 className="font-semibold mb-3 text-gray-900 dark:text-white">Order Details</h4>
-                            <div className="space-y-2 text-sm">
-                              <div className="flex justify-between">
-                                <span className="text-gray-600 dark:text-gray-400">Weight:</span>
-                                <span className="font-medium">{order.weight || 'N/A'} lbs</span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-gray-600 dark:text-gray-400">Commodity:</span>
-                                <span className="font-medium">{order.commodity || 'N/A'}</span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-gray-600 dark:text-gray-400">Created:</span>
-                                <span className="font-medium">{formatDate(order.createdAt)}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div>
-                            <h4 className="font-semibold mb-3 text-gray-900 dark:text-white">Route Stops</h4>
-                            <div className="space-y-2">
-                              {orderStops.length > 0 ? (
-                                orderStops.map((stop: any, index: number) => (
-                                  <div key={stop.id} className="flex items-center gap-2 text-sm">
-                                    <div className={`w-2 h-2 rounded-full ${
-                                      stop.type === 'pickup' ? 'bg-green-500' : 'bg-red-500'
-                                    }`}></div>
-                                    <span className="font-medium text-gray-900 dark:text-white">
-                                      {stop.type === 'pickup' ? 'Pickup' : 'Delivery'}:
-                                    </span>
-                                    <span className="text-gray-600 dark:text-gray-400">{stop.address}</span>
-                                    <Badge variant="outline" className={`text-xs ml-auto ${
-                                      stop.status === 'completed' ? 'bg-green-100 text-green-800' : 
-                                      stop.status === 'failed' ? 'bg-red-100 text-red-800' : 
-                                      'bg-yellow-100 text-yellow-800'
-                                    }`}>
-                                      {stop.status}
-                                    </Badge>
-                                  </div>
-                                ))
-                              ) : (
-                                <p className="text-sm text-gray-500">No route stops defined</p>
-                              )}
-                            </div>
-                          </div>
+          
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 dark:bg-gray-800">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-12">
+                    
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Order #
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Customer
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Route
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Equipment
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Rate
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Pickup Date
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Delivery Date
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Status
+                  </th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
+                {filteredOrders.map((order: any) => (
+                  <Collapsible key={order.id} open={expandedOrder === order.id}>
+                    <tr className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <CollapsibleTrigger
+                          onClick={() => toggleExpansion(order.id)}
+                          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors"
+                        >
+                          {expandedOrder === order.id ? (
+                            <ChevronUp className="w-4 h-4 text-gray-500" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-gray-500" />
+                          )}
+                        </CollapsibleTrigger>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="text-sm font-medium text-gray-900 dark:text-white">
+                            {order.orderNumber || 'N/A'}
+                          </span>
                         </div>
                       </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm font-medium text-gray-900 dark:text-white">
+                          {order.customerName || 'Unknown Customer'}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                          <MapPin className="w-4 h-4" />
+                          <span>{order.originCity || 'Unknown'}, {order.originState || 'Unknown'}</span>
+                          <Navigation className="w-4 h-4 rotate-90" />
+                          <span>{order.destinationCity || 'Unknown'}, {order.destinationState || 'Unknown'}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <Badge variant="outline" className="text-xs">
+                          {order.equipmentType || 'N/A'}
+                        </Badge>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="text-sm font-medium text-green-600 dark:text-green-400">
+                          {formatCurrency(order.rate || 0)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="text-sm text-gray-600 dark:text-gray-400">
+                          {formatDate(order.pickupDate)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="text-sm text-gray-600 dark:text-gray-400">
+                          {formatDate(order.deliveryDate)}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <Badge className={`${getStatusColor(order.status)} flex items-center gap-1 w-fit`}>
+                          {getStatusIcon(order.status)}
+                          {order.status?.replace('_', ' ').toUpperCase() || 'UNKNOWN'}
+                        </Badge>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEditOrder(order)}>
+                              <Edit className="w-4 h-4 mr-2" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={() => handleDeleteOrder(order.id)}
+                              className="text-red-600 dark:text-red-400"
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
                     </tr>
-                  </CollapsibleContent>
-                </Collapsible>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        
-        {filteredOrders.length === 0 && (
-          <div className="text-center py-12">
-            <Package className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No orders found</h3>
-            <p className="text-gray-500 dark:text-gray-400 mb-4">
-              {searchTerm || statusFilter !== "all" 
-                ? "No orders match your current filters" 
-                : "Get started by creating your first order"}
-            </p>
-            <Button onClick={() => setIsAddOrderModalOpen(true)} className="bg-blue-600 hover:bg-blue-700">
-              <Plus className="w-4 h-4 mr-2" />
-              Create Order
-            </Button>
+                    
+                    <CollapsibleContent asChild>
+                      <tr>
+                        <td colSpan={10} className="px-6 py-4 bg-gray-50 dark:bg-gray-800/50">
+                          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div>
+                              <h4 className="font-semibold mb-3 text-gray-900 dark:text-white">Order Details</h4>
+                              <div className="space-y-2 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-600 dark:text-gray-400">Weight:</span>
+                                  <span className="font-medium">{order.weight || 'N/A'} lbs</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-600 dark:text-gray-400">Commodity:</span>
+                                  <span className="font-medium">{order.commodity || 'N/A'}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-600 dark:text-gray-400">Created:</span>
+                                  <span className="font-medium">{formatDate(order.createdAt)}</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div>
+                              <h4 className="font-semibold mb-3 text-gray-900 dark:text-white">Pickup/Delivery Pairs</h4>
+                              <div className="space-y-3">
+                                {groupOrderStops(orderStops).length > 0 ? (
+                                  groupOrderStops(orderStops).map((pair, index) => (
+                                    <div key={index} className="border border-gray-200 dark:border-gray-700 rounded-lg p-3">
+                                      <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                                        Pair {index + 1}
+                                      </div>
+                                      <div className="space-y-2">
+                                        <div className="flex items-center gap-2 text-sm">
+                                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                          <span className="font-medium text-gray-900 dark:text-white">
+                                            Pickup:
+                                          </span>
+                                          <span className="text-gray-600 dark:text-gray-400">
+                                            {pair.pickup?.address || 'Not assigned'}
+                                          </span>
+                                          {pair.pickup && (
+                                            <Badge variant="outline" className={`text-xs ml-auto ${
+                                              pair.pickup.status === 'completed' ? 'bg-green-100 text-green-800' : 
+                                              pair.pickup.status === 'failed' ? 'bg-red-100 text-red-800' : 
+                                              'bg-yellow-100 text-yellow-800'
+                                            }`}>
+                                              {pair.pickup.status}
+                                            </Badge>
+                                          )}
+                                        </div>
+                                        <div className="flex items-center gap-2 text-sm">
+                                          <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                                          <span className="font-medium text-gray-900 dark:text-white">
+                                            Delivery:
+                                          </span>
+                                          <span className="text-gray-600 dark:text-gray-400">
+                                            {pair.delivery?.address || 'Not assigned'}
+                                          </span>
+                                          {pair.delivery && (
+                                            <Badge variant="outline" className={`text-xs ml-auto ${
+                                              pair.delivery.status === 'completed' ? 'bg-green-100 text-green-800' : 
+                                              pair.delivery.status === 'failed' ? 'bg-red-100 text-red-800' : 
+                                              'bg-yellow-100 text-yellow-800'
+                                            }`}>
+                                              {pair.delivery.status}
+                                            </Badge>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ))
+                                ) : (
+                                  <p className="text-sm text-gray-500">No pickup/delivery pairs defined</p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </CollapsibleContent>
+                  </Collapsible>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
+        </div>
       </div>
+      
+      {filteredOrders.length === 0 && (
+        <div className="text-center py-12">
+          <Package className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+          <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No orders found</h3>
+          <p className="text-gray-500 dark:text-gray-400 mb-4">
+            {searchTerm || statusFilter !== "all" 
+              ? "No orders match your current filters" 
+              : "Get started by creating your first order"}
+          </p>
+          <Button onClick={() => setIsAddOrderModalOpen(true)} className="bg-blue-600 hover:bg-blue-700">
+            <Plus className="w-4 h-4 mr-2" />
+            Create Order
+          </Button>
+        </div>
+      )}
 
       {/* Edit Order Modal */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
@@ -439,7 +572,7 @@ export default function OrderList() {
           <DialogHeader>
             <DialogTitle>Edit Order</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="customerName">Customer Name</Label>
               <Input
@@ -496,10 +629,11 @@ export default function OrderList() {
               />
             </div>
             <div>
-              <Label htmlFor="rate">Rate</Label>
+              <Label htmlFor="rate">Rate ($)</Label>
               <Input
                 id="rate"
                 type="number"
+                step="0.01"
                 value={editForm.rate}
                 onChange={(e) => setEditForm({...editForm, rate: e.target.value})}
               />
@@ -537,7 +671,7 @@ export default function OrderList() {
               />
             </div>
           </div>
-          <div className="flex justify-end space-x-2 mt-6">
+          <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-2 mt-6">
             <Button variant="outline" onClick={() => setEditModalOpen(false)}>
               Cancel
             </Button>
