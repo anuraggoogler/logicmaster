@@ -159,6 +159,10 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 8, 2025: **MULTIPLE STOPS REDESIGN**: Completely rebuilt AddOrderModal with support for multiple pickup/dropoff locations
 - July 8, 2025: **DYNAMIC STOP MANAGEMENT**: Added dynamic form fields for unlimited pickup and dropoff stops with validation
 - July 8, 2025: **ENHANCED ORDER FORM**: Professional card-based layout with auto-generated order numbers and comprehensive field validation
+- July 8, 2025: **MOBILE CARD ENHANCEMENTS**: Redesigned mobile order cards with gradient backgrounds, animations, and improved visual hierarchy
+- July 8, 2025: **INTERACTIVE ROUTE DISPLAY**: Added collapsible route details with timeline visualization showing pickup/dropoff sequence
+- July 8, 2025: **VISUAL ANIMATIONS**: Implemented floating card animations, shimmer effects, and status indicator animations for better user experience
+- July 8, 2025: **ACTION BUTTONS**: Added Track Progress button and reorganized action buttons in mobile cards for better functionality
 
 ## Changelog
 - June 16, 2025. Initial setup

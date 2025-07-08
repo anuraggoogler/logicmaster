@@ -42,66 +42,127 @@ function MobileRouteDetails({ orderId }: { orderId: number }) {
   const dropoffs = orderStops.filter((stop: any) => stop.stopType === 'dropoff');
 
   return (
-    <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg space-y-3">
-      <h4 className="font-medium text-sm text-gray-900 dark:text-white">Route Details</h4>
+    <div className="mt-4 p-4 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div className="flex items-center gap-2 mb-4">
+        <Route className="w-4 h-4 text-blue-600" />
+        <h4 className="font-bold text-sm text-gray-900 dark:text-white">Detailed Route Information</h4>
+        <Badge variant="outline" className="text-xs">
+          {pickups.length + dropoffs.length} stops
+        </Badge>
+      </div>
       
-      {/* Pickup Stops */}
-      {pickups.length > 0 && (
-        <div className="space-y-2">
-          <div className="text-xs font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1">
-            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-            Pickup Locations ({pickups.length})
-          </div>
-          {pickups.map((stop: any, index: number) => (
-            <div key={stop.id} className="ml-3 text-xs text-gray-600 dark:text-gray-400">
-              <div className="flex items-center gap-2">
-                <span className="font-medium">{index + 1}.</span>
-                <span>{stop.companyName}</span>
-                <Badge variant="outline" className="text-xs">
-                  {stop.status}
-                </Badge>
-              </div>
-              <div className="ml-4 text-gray-500 dark:text-gray-500">
-                {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
-              </div>
-              {stop.scheduledDate && (
-                <div className="ml-4 text-gray-500 dark:text-gray-500">
-                  Scheduled: {format(new Date(stop.scheduledDate), 'MMM dd, yyyy')}
-                </div>
-              )}
+      {/* Route Timeline */}
+      <div className="space-y-4">
+        {/* Pickup Stops */}
+        {pickups.length > 0 && (
+          <div className="space-y-3">
+            <div className="text-xs font-bold text-green-700 dark:text-green-300 flex items-center gap-2 bg-green-50 dark:bg-green-900/20 p-2 rounded-md">
+              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+              PICKUP LOCATIONS ({pickups.length})
             </div>
-          ))}
-        </div>
-      )}
+            {pickups.map((stop: any, index: number) => (
+              <div key={stop.id} className="relative">
+                <div className="flex items-start gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-green-200 dark:border-green-700/50 hover:shadow-md transition-shadow">
+                  <div className="flex-shrink-0 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                    <span className="text-xs font-bold text-white">{index + 1}</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-medium text-sm text-gray-900 dark:text-white truncate">
+                        {stop.companyName}
+                      </span>
+                      <Badge 
+                        variant="outline" 
+                        className={`text-xs ${stop.status === 'completed' ? 'bg-green-50 text-green-700 border-green-300' : 
+                                    stop.status === 'pending' ? 'bg-yellow-50 text-yellow-700 border-yellow-300' : 
+                                    'bg-red-50 text-red-700 border-red-300'}`}
+                      >
+                        {stop.status}
+                      </Badge>
+                    </div>
+                    <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                      <MapPin className="w-3 h-3 inline mr-1" />
+                      {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+                    </div>
+                    <div className="text-xs text-gray-500 dark:text-gray-500 flex items-center gap-3">
+                      <span>
+                        <Calendar className="w-3 h-3 inline mr-1" />
+                        {format(new Date(stop.scheduledDate), 'MMM dd, yyyy')}
+                      </span>
+                      {stop.contactPerson && (
+                        <span>Contact: {stop.contactPerson}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {index < pickups.length - 1 && (
+                  <div className="ml-3 w-px h-3 bg-green-300 dark:bg-green-600"></div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
-      {/* Dropoff Stops */}
-      {dropoffs.length > 0 && (
-        <div className="space-y-2">
-          <div className="text-xs font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1">
-            <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-            Dropoff Locations ({dropoffs.length})
-          </div>
-          {dropoffs.map((stop: any, index: number) => (
-            <div key={stop.id} className="ml-3 text-xs text-gray-600 dark:text-gray-400">
-              <div className="flex items-center gap-2">
-                <span className="font-medium">{index + 1}.</span>
-                <span>{stop.companyName}</span>
-                <Badge variant="outline" className="text-xs">
-                  {stop.status}
-                </Badge>
-              </div>
-              <div className="ml-4 text-gray-500 dark:text-gray-500">
-                {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
-              </div>
-              {stop.scheduledDate && (
-                <div className="ml-4 text-gray-500 dark:text-gray-500">
-                  Scheduled: {format(new Date(stop.scheduledDate), 'MMM dd, yyyy')}
-                </div>
-              )}
+        {/* Route Connector */}
+        {pickups.length > 0 && dropoffs.length > 0 && (
+          <div className="flex items-center justify-center py-2">
+            <div className="flex items-center gap-2 px-3 py-1 bg-blue-50 dark:bg-blue-900/20 rounded-full">
+              <Navigation className="w-4 h-4 text-blue-600 rotate-90" />
+              <span className="text-xs font-medium text-blue-600 dark:text-blue-400">IN TRANSIT</span>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        )}
+
+        {/* Dropoff Stops */}
+        {dropoffs.length > 0 && (
+          <div className="space-y-3">
+            <div className="text-xs font-bold text-red-700 dark:text-red-300 flex items-center gap-2 bg-red-50 dark:bg-red-900/20 p-2 rounded-md">
+              <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+              DROPOFF LOCATIONS ({dropoffs.length})
+            </div>
+            {dropoffs.map((stop: any, index: number) => (
+              <div key={stop.id} className="relative">
+                <div className="flex items-start gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-red-200 dark:border-red-700/50 hover:shadow-md transition-shadow">
+                  <div className="flex-shrink-0 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+                    <span className="text-xs font-bold text-white">{index + 1}</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-medium text-sm text-gray-900 dark:text-white truncate">
+                        {stop.companyName}
+                      </span>
+                      <Badge 
+                        variant="outline" 
+                        className={`text-xs ${stop.status === 'completed' ? 'bg-green-50 text-green-700 border-green-300' : 
+                                    stop.status === 'pending' ? 'bg-yellow-50 text-yellow-700 border-yellow-300' : 
+                                    'bg-red-50 text-red-700 border-red-300'}`}
+                      >
+                        {stop.status}
+                      </Badge>
+                    </div>
+                    <div className="text-xs text-gray-600 dark:text-gray-400 mb-1">
+                      <MapPin className="w-3 h-3 inline mr-1" />
+                      {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+                    </div>
+                    <div className="text-xs text-gray-500 dark:text-gray-500 flex items-center gap-3">
+                      <span>
+                        <Calendar className="w-3 h-3 inline mr-1" />
+                        {format(new Date(stop.scheduledDate), 'MMM dd, yyyy')}
+                      </span>
+                      {stop.contactPerson && (
+                        <span>Contact: {stop.contactPerson}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {index < dropoffs.length - 1 && (
+                  <div className="ml-3 w-px h-3 bg-red-300 dark:bg-red-600"></div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -439,92 +500,151 @@ export default function OrderList() {
             {/* Mobile View */}
             <div className="block lg:hidden space-y-4">
               {filteredOrders.map((order: any) => (
-                <Card key={order.id} className="overflow-hidden">
-                  <CardHeader className="pb-3">
+                <Card key={order.id} className="mobile-order-card overflow-hidden border-l-4 border-l-blue-500 float-animation">
+                  <CardHeader className="pb-3 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
                     <div className="flex items-start justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className={`w-3 h-3 rounded-full animate-pulse ${getStatusColor(order.status).includes('bg-green') ? 'bg-green-400' : 
+                                       getStatusColor(order.status).includes('bg-blue') ? 'bg-blue-400' : 
+                                       getStatusColor(order.status).includes('bg-yellow') ? 'bg-yellow-400' : 'bg-gray-400'}`}></div>
+                        <div>
+                          <CardTitle className="text-sm font-bold text-gray-900 dark:text-white">{order.orderNumber || 'N/A'}</CardTitle>
+                          <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                            {order.customerName || 'Unknown Customer'}
+                          </div>
+                        </div>
+                      </div>
                       <div className="flex items-center space-x-2">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                        <CardTitle className="text-sm font-medium">{order.orderNumber || 'N/A'}</CardTitle>
-                      </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleEditOrder(order)}>
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem 
-                            onClick={() => handleDeleteOrder(order.id)}
-                            className="text-red-600 dark:text-red-400"
-                          >
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="text-sm font-medium text-gray-900 dark:text-white">
-                        {order.customerName || 'Unknown Customer'}
-                      </div>
-                      {order.purchaseOrder && (
-                        <div className="text-xs text-gray-600 dark:text-gray-400">
-                          PO: {order.purchaseOrder}
-                        </div>
-                      )}
-                      <Badge className={`${getStatusColor(order.status)} inline-flex items-center gap-1`}>
-                        {getStatusIcon(order.status)}
-                        {order.status?.replace('_', ' ').toUpperCase() || 'UNKNOWN'}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <div className="space-y-3">
-                      <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
-                        <MapPin className="w-4 h-4 text-gray-400" />
-                        <span>{order.shipperCity || order.originCity || 'Unknown'}, {order.shipperState || order.originState || 'Unknown'}</span>
-                        <Navigation className="w-4 h-4 text-gray-400 rotate-90" />
-                        <span>{order.consigneeCity || order.destinationCity || 'Unknown'}, {order.consigneeState || order.destinationState || 'Unknown'}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-2">
-                          <DollarSign className="w-4 h-4 text-green-600" />
-                          <span className="text-sm font-medium text-green-600 dark:text-green-400">
-                            {formatCurrency(order.rate || 0)}
-                          </span>
-                        </div>
-                        <Badge variant="outline" className="text-xs">
-                          {order.equipmentType || 'N/A'}
+                        <Badge className={`${getStatusColor(order.status)} inline-flex items-center gap-1 status-indicator`}>
+                          {getStatusIcon(order.status)}
+                          {order.status?.replace('_', ' ').toUpperCase() || 'UNKNOWN'}
                         </Badge>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-blue-100 dark:hover:bg-blue-800">
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEditOrder(order)}>
+                              <Edit className="w-4 h-4 mr-2" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={() => handleDeleteOrder(order.id)}
+                              className="text-red-600 dark:text-red-400"
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-400">
-                        <div>
-                          <span className="block font-medium">Pickup:</span>
-                          <span>{formatDate(order.pickupDate)}</span>
-                        </div>
-                        <div>
-                          <span className="block font-medium">Delivery:</span>
-                          <span>{formatDate(order.deliveryDate)}</span>
+                    </div>
+                    {order.purchaseOrder && (
+                      <div className="mt-2 px-2 py-1 bg-blue-100 dark:bg-blue-800 rounded-md text-xs text-blue-800 dark:text-blue-200 font-medium">
+                        PO: {order.purchaseOrder}
+                      </div>
+                    )}
+                  </CardHeader>
+                  <CardContent className="pt-4">
+                    <div className="space-y-4">
+                      {/* Route Summary */}
+                      <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span className="font-medium text-gray-900 dark:text-white">
+                              {order.shipperCity || order.originCity || 'Unknown'}, {order.shipperState || order.originState || 'Unknown'}
+                            </span>
+                          </div>
+                          <Navigation className="w-4 h-4 text-gray-400 animate-pulse" />
+                          <div className="flex items-center space-x-2">
+                            <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                            <span className="font-medium text-gray-900 dark:text-white">
+                              {order.consigneeCity || order.destinationCity || 'Unknown'}, {order.consigneeState || order.destinationState || 'Unknown'}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                      
-                      {/* Route Details Toggle */}
-                      <Collapsible open={expandedOrderId === order.id} onOpenChange={(open) => setExpandedOrderId(open ? order.id : null)}>
-                        <CollapsibleTrigger asChild>
-                          <Button variant="ghost" size="sm" className="w-full justify-center mt-2 text-xs">
-                            <Route className="w-3 h-3 mr-1" />
-                            {expandedOrderId === order.id ? "Hide Route Details" : "Show Route Details"}
-                            {expandedOrderId === order.id ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
-                          </Button>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent>
-                          <MobileRouteDetails orderId={order.id} />
-                        </CollapsibleContent>
-                      </Collapsible>
+
+                      {/* Key Information */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3">
+                          <div className="flex items-center space-x-2">
+                            <DollarSign className="w-4 h-4 text-green-600" />
+                            <span className="text-sm font-bold text-green-600 dark:text-green-400">
+                              {formatCurrency(order.rate || 0)}
+                            </span>
+                          </div>
+                          <div className="text-xs text-green-600 dark:text-green-400 mt-1">Rate</div>
+                        </div>
+                        <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3">
+                          <div className="flex items-center space-x-2">
+                            <Truck className="w-4 h-4 text-blue-600" />
+                            <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
+                              {order.equipmentType || 'N/A'}
+                            </span>
+                          </div>
+                          <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">Equipment</div>
+                        </div>
+                      </div>
+
+                      {/* Timeline */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="text-center">
+                          <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Pickup Date</div>
+                          <div className="text-sm font-medium text-gray-900 dark:text-white">
+                            {formatDate(order.pickupDate)}
+                          </div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">Delivery Date</div>
+                          <div className="text-sm font-medium text-gray-900 dark:text-white">
+                            {formatDate(order.deliveryDate)}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Action Buttons */}
+                      <div className="grid grid-cols-3 gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-9 text-xs hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+                          onClick={() => handleEditOrder(order)}
+                        >
+                          <Edit className="w-3 h-3 mr-1" />
+                          Edit
+                        </Button>
+                        <Collapsible open={expandedOrderId === order.id} onOpenChange={(open) => setExpandedOrderId(open ? order.id : null)}>
+                          <CollapsibleTrigger asChild>
+                            <Button variant="outline" size="sm" className="h-9 text-xs hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors">
+                              <Route className="w-3 h-3 mr-1" />
+                              {expandedOrderId === order.id ? "Hide" : "Route"}
+                              {expandedOrderId === order.id ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
+                            </Button>
+                          </CollapsibleTrigger>
+                          <CollapsibleContent>
+                            <MobileRouteDetails orderId={order.id} />
+                          </CollapsibleContent>
+                        </Collapsible>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-9 text-xs hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors"
+                          onClick={() => {
+                            toast({
+                              title: "Track Progress",
+                              description: `Tracking order ${order.orderNumber}`,
+                              variant: "default",
+                            });
+                          }}
+                        >
+                          <Truck className="w-3 h-3 mr-1" />
+                          Track
+                        </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
