@@ -236,19 +236,16 @@ export const followUps = pgTable("follow_ups", {
 export const notifications = pgTable("notifications", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id).notNull(),
-  type: varchar("type", { length: 50 }).notNull(), // order_update, deadline_alert, system_alert, follow_up_due, etc.
-  title: varchar("title", { length: 200 }).notNull(),
+  title: varchar("title").notNull(),
   message: text("message").notNull(),
-  priority: varchar("priority", { length: 20 }).default("medium"), // low, medium, high, critical
-  category: varchar("category", { length: 50 }).notNull(), // orders, leads, customers, system, deadlines
-  entityType: varchar("entity_type", { length: 50 }), // order, lead, customer, follow_up
-  entityId: integer("entity_id"), // ID of the related entity
-  actionUrl: varchar("action_url", { length: 500 }), // URL to navigate to for action
-  actionLabel: varchar("action_label", { length: 100 }), // Label for action button
-  isRead: boolean("is_read").default(false),
-  isArchived: boolean("is_archived").default(false),
-  expiresAt: timestamp("expires_at"), // When notification should auto-expire
-  metadata: jsonb("metadata"), // Additional context data
+  priority: varchar("priority").default("medium"), // low, medium, high, urgent
+  category: varchar("category").default("system"), // system, order, quote, dispatch, invoice, followup, deadline
+  read: boolean("read").default(false),
+  readAt: timestamp("read_at"),
+  actionUrl: text("action_url"),
+  actionText: varchar("action_text"),
+  context: jsonb("context"), // Additional context data
+  expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -432,6 +429,12 @@ export const insertFollowUpSchema = createInsertSchema(followUps).omit({
   updatedAt: true,
 });
 
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   updatedAt: true,
@@ -459,3 +462,5 @@ export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
 export type Invoice = typeof invoices.$inferSelect;
 export type InsertFollowUp = z.infer<typeof insertFollowUpSchema>;
 export type FollowUp = typeof followUps.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;

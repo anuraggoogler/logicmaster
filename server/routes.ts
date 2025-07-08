@@ -13,6 +13,7 @@ import {
   insertFollowUpSchema,
   insertUserSchema,
   insertOrderStopSchema,
+  insertNotificationSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -924,6 +925,108 @@ Generated on: ${new Date().toLocaleString()}
     } catch (error) {
       console.error("Error updating follow-up:", error);
       res.status(400).json({ message: "Failed to update follow-up" });
+    }
+  });
+
+  // Notification routes
+  app.get("/api/notifications", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req as any).user.id;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+      const notifications = await storage.getNotifications(userId, limit);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  app.get("/api/notifications/unread", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req as any).user.id;
+      const notifications = await storage.getUnreadNotifications(userId);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching unread notifications:", error);
+      res.status(500).json({ message: "Failed to fetch unread notifications" });
+    }
+  });
+
+  app.post("/api/notifications", isAuthenticated, async (req, res) => {
+    try {
+      const notificationData = insertNotificationSchema.parse(req.body);
+      const notification = await storage.createNotification(notificationData);
+      res.status(201).json(notification);
+    } catch (error) {
+      console.error("Error creating notification:", error);
+      res.status(400).json({ message: "Failed to create notification" });
+    }
+  });
+
+  app.put("/api/notifications/:id/read", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const notification = await storage.markNotificationAsRead(id);
+      res.json(notification);
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  app.put("/api/notifications/mark-all-read", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req as any).user.id;
+      await storage.markAllNotificationsAsRead(userId);
+      res.json({ message: "All notifications marked as read" });
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ message: "Failed to mark all notifications as read" });
+    }
+  });
+
+  app.delete("/api/notifications/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteNotification(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      res.status(500).json({ message: "Failed to delete notification" });
+    }
+  });
+
+  app.get("/api/notifications/priority/:priority", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req as any).user.id;
+      const priority = req.params.priority;
+      const notifications = await storage.getNotificationsByPriority(userId, priority);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications by priority:", error);
+      res.status(500).json({ message: "Failed to fetch notifications by priority" });
+    }
+  });
+
+  app.get("/api/notifications/category/:category", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req as any).user.id;
+      const category = req.params.category;
+      const notifications = await storage.getNotificationsByCategory(userId, category);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications by category:", error);
+      res.status(500).json({ message: "Failed to fetch notifications by category" });
+    }
+  });
+
+  app.post("/api/notifications/cleanup", isAuthenticated, requireRole("admin"), async (req, res) => {
+    try {
+      await storage.cleanupExpiredNotifications();
+      res.json({ message: "Expired notifications cleaned up successfully" });
+    } catch (error) {
+      console.error("Error cleaning up expired notifications:", error);
+      res.status(500).json({ message: "Failed to cleanup expired notifications" });
     }
   });
 

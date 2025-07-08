@@ -9,6 +9,7 @@ import {
   invoices,
   followUps,
   orderStops,
+  notifications,
   type User,
   type UpsertUser,
   type Lead,
@@ -29,6 +30,8 @@ import {
   type InsertFollowUp,
   type OrderStop,
   type InsertOrderStop,
+  type Notification,
+  type InsertNotification,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql, and, or, like, ilike } from "drizzle-orm";
@@ -115,6 +118,17 @@ export interface IStorage {
 
   // Dashboard statistics
   getDashboardStats(): Promise<any>;
+
+  // Notification operations
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotifications(userId: string, limit?: number): Promise<Notification[]>;
+  getUnreadNotifications(userId: string): Promise<Notification[]>;
+  markNotificationAsRead(id: number): Promise<Notification>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
+  deleteNotification(id: number): Promise<void>;
+  getNotificationsByPriority(userId: string, priority: string): Promise<Notification[]>;
+  getNotificationsByCategory(userId: string, category: string): Promise<Notification[]>;
+  cleanupExpiredNotifications(): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -647,6 +661,99 @@ export class DatabaseStorage implements IStorage {
       pendingQuotes: pendingQuotesCount.count,
       revenue: revenueResult.revenue || 0,
     };
+  }
+
+  // Notification operations
+  async createNotification(notificationData: InsertNotification): Promise<Notification> {
+    const [notification] = await db
+      .insert(notifications)
+      .values(notificationData)
+      .returning();
+    return notification;
+  }
+
+  async getNotifications(userId: string, limit: number = 20): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(limit);
+  }
+
+  async getUnreadNotifications(userId: string): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.userId, userId),
+          eq(notifications.read, false)
+        )
+      )
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async markNotificationAsRead(id: number): Promise<Notification> {
+    const [notification] = await db
+      .update(notifications)
+      .set({ read: true, readAt: new Date() })
+      .where(eq(notifications.id, id))
+      .returning();
+    return notification;
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ read: true, readAt: new Date() })
+      .where(
+        and(
+          eq(notifications.userId, userId),
+          eq(notifications.read, false)
+        )
+      );
+  }
+
+  async deleteNotification(id: number): Promise<void> {
+    await db.delete(notifications).where(eq(notifications.id, id));
+  }
+
+  async getNotificationsByPriority(userId: string, priority: string): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.userId, userId),
+          eq(notifications.priority, priority)
+        )
+      )
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async getNotificationsByCategory(userId: string, category: string): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.userId, userId),
+          eq(notifications.category, category)
+        )
+      )
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async cleanupExpiredNotifications(): Promise<void> {
+    await db
+      .delete(notifications)
+      .where(
+        and(
+          sql`${notifications.expiresAt} IS NOT NULL`,
+          sql`${notifications.expiresAt} < NOW()`
+        )
+      );
   }
 }
 
