@@ -51,7 +51,7 @@ import EditLeadModal from "./modals/EditLeadModal";
 import DeleteConfirmModal from "./modals/DeleteConfirmModal";
 import type { Lead } from "@shared/schema";
 import { isUnauthorizedError } from "@/lib/authUtils";
-import PartyPopperAnimation from "@/components/PartyPopperAnimation";
+
 
 type SortDirection = "asc" | "desc" | null;
 
@@ -68,7 +68,7 @@ export default function LeadManagementTable() {
   const [followUpDates, setFollowUpDates] = useState<{ [key: number]: string }>({});
   const [sortConfig, setSortConfig] = useState<SortConfig>({ key: "createdAt", direction: "desc" });
   const [showFollowUpSection, setShowFollowUpSection] = useState(false);
-  const [showPartyPopper, setShowPartyPopper] = useState(false);
+
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -167,7 +167,7 @@ export default function LeadManagementTable() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
-      setShowPartyPopper(true);
+
       toast({
         title: "🎉 Lead Converted!",
         description: "Congratulations! Lead has been successfully converted to an order.",
@@ -568,10 +568,7 @@ export default function LeadManagementTable() {
         isLoading={deleteLeadMutation.isPending}
       />
       
-      <PartyPopperAnimation 
-        isVisible={showPartyPopper} 
-        onComplete={() => setShowPartyPopper(false)} 
-      />
+
     </div>
   );
 }

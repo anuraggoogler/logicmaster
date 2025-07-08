@@ -12,6 +12,7 @@ import {
   insertInvoiceSchema,
   insertFollowUpSchema,
   insertUserSchema,
+  insertOrderStopSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -306,6 +307,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting order:", error);
       res.status(500).json({ message: "Failed to delete order" });
+    }
+  });
+
+  // Order stops routes
+  app.get("/api/orders/:orderId/stops", isAuthenticated, async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.orderId);
+      const orderStops = await storage.getOrderStops(orderId);
+      res.json(orderStops);
+    } catch (error) {
+      console.error("Error fetching order stops:", error);
+      res.status(500).json({ message: "Failed to fetch order stops" });
+    }
+  });
+
+  app.post("/api/orders/:orderId/stops", isAuthenticated, async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.orderId);
+      const orderStopData = insertOrderStopSchema.parse({ ...req.body, orderId });
+      const orderStop = await storage.createOrderStop(orderStopData);
+      res.status(201).json(orderStop);
+    } catch (error) {
+      console.error("Error creating order stop:", error);
+      res.status(400).json({ message: "Failed to create order stop" });
+    }
+  });
+
+  app.get("/api/order-stops/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const orderStop = await storage.getOrderStop(id);
+      if (!orderStop) {
+        return res.status(404).json({ message: "Order stop not found" });
+      }
+      res.json(orderStop);
+    } catch (error) {
+      console.error("Error fetching order stop:", error);
+      res.status(500).json({ message: "Failed to fetch order stop" });
+    }
+  });
+
+  app.put("/api/order-stops/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const orderStopData = insertOrderStopSchema.partial().parse(req.body);
+      const orderStop = await storage.updateOrderStop(id, orderStopData);
+      res.json(orderStop);
+    } catch (error) {
+      console.error("Error updating order stop:", error);
+      res.status(400).json({ message: "Failed to update order stop" });
+    }
+  });
+
+  app.delete("/api/order-stops/:id", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteOrderStop(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting order stop:", error);
+      res.status(500).json({ message: "Failed to delete order stop" });
+    }
+  });
+
+  app.put("/api/order-stops/:id/status", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status, actualDate } = req.body;
+      const orderStop = await storage.updateOrderStopStatus(id, status, actualDate);
+      res.json(orderStop);
+    } catch (error) {
+      console.error("Error updating order stop status:", error);
+      res.status(400).json({ message: "Failed to update order stop status" });
     }
   });
 

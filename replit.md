@@ -137,6 +137,11 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 8, 2025: **DATABASE SCHEMA**: Updated leads table columns from origin/destination to shipper/consignee nomenclature
 - July 8, 2025: **EDIT LEAD FEATURE**: Added comprehensive edit lead functionality with modal form supporting all lead fields
 - July 8, 2025: **ANIMATION FIX**: Fixed party popper animation stuck issue with force close mechanism after 5 seconds
+- July 8, 2025: **MULTIPLE STOPS**: Implemented advanced order management with multiple pickup/dropoff locations support
+- July 8, 2025: **ORDER STOPS TABLE**: Added orderStops database table with full CRUD operations and API endpoints
+- July 8, 2025: **ENHANCED ORDER MODAL**: Created comprehensive AddOrderModal with dynamic pickup/dropoff location management
+- July 8, 2025: **VISUAL ROUTE DISPLAY**: Added expandable route visualization in OrderList showing all pickup/dropoff stops
+- July 8, 2025: **STOP TRACKING**: Implemented individual stop status tracking (pending, completed, failed) with scheduled/actual dates
 
 ## Changelog
 - June 16, 2025. Initial setup

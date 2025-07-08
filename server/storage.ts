@@ -8,6 +8,7 @@ import {
   quotes,
   invoices,
   followUps,
+  orderStops,
   type User,
   type UpsertUser,
   type Lead,
@@ -26,6 +27,8 @@ import {
   type InsertInvoice,
   type FollowUp,
   type InsertFollowUp,
+  type OrderStop,
+  type InsertOrderStop,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql, and, or, like, ilike } from "drizzle-orm";
@@ -71,6 +74,14 @@ export interface IStorage {
   updateOrder(id: number, order: Partial<InsertOrder>): Promise<Order>;
   deleteOrder(id: number): Promise<void>;
   getOrdersWithDetails(): Promise<any[]>;
+
+  // Order stops operations
+  createOrderStop(orderStop: InsertOrderStop): Promise<OrderStop>;
+  getOrderStops(orderId: number): Promise<OrderStop[]>;
+  getOrderStop(id: number): Promise<OrderStop | undefined>;
+  updateOrderStop(id: number, orderStop: Partial<InsertOrderStop>): Promise<OrderStop>;
+  deleteOrderStop(id: number): Promise<void>;
+  updateOrderStopStatus(id: number, status: string, actualDate?: string): Promise<OrderStop>;
 
   // Dispatch operations
   createDispatch(dispatch: InsertDispatch): Promise<Dispatch>;
@@ -336,19 +347,25 @@ export class DatabaseStorage implements IStorage {
         .returning({ id: invoices.id });
       console.log(`Deleted ${deletedOrderInvoices.length} direct order invoices`);
       
-      // 4. Delete follow-ups related to this order
+      // 4. Delete order stops related to this order
+      const deletedOrderStops = await db.delete(orderStops)
+        .where(eq(orderStops.orderId, id))
+        .returning({ id: orderStops.id });
+      console.log(`Deleted ${deletedOrderStops.length} order stops`);
+      
+      // 5. Delete follow-ups related to this order
       const deletedFollowUps = await db.delete(followUps)
         .where(eq(followUps.orderId, id))
         .returning({ id: followUps.id });
       console.log(`Deleted ${deletedFollowUps.length} follow-ups`);
       
-      // 5. Delete dispatches for this order
+      // 6. Delete dispatches for this order
       const deletedDispatches = await db.delete(dispatches)
         .where(eq(dispatches.orderId, id))
         .returning({ id: dispatches.id });
       console.log(`Deleted ${deletedDispatches.length} dispatches`);
       
-      // 6. Finally, delete the order itself
+      // 7. Finally, delete the order itself
       const deletedOrder = await db.delete(orders)
         .where(eq(orders.id, id))
         .returning({ id: orders.id });
@@ -383,6 +400,63 @@ export class DatabaseStorage implements IStorage {
       .from(orders)
       .leftJoin(customers, eq(orders.customerId, customers.id))
       .orderBy(desc(orders.createdAt));
+  }
+
+  // Order stops operations
+  async createOrderStop(orderStopData: InsertOrderStop): Promise<OrderStop> {
+    const [orderStop] = await db
+      .insert(orderStops)
+      .values(orderStopData)
+      .returning();
+    return orderStop;
+  }
+
+  async getOrderStops(orderId: number): Promise<OrderStop[]> {
+    const orderStopsData = await db
+      .select()
+      .from(orderStops)
+      .where(eq(orderStops.orderId, orderId))
+      .orderBy(orderStops.stopNumber);
+    return orderStopsData;
+  }
+
+  async getOrderStop(id: number): Promise<OrderStop | undefined> {
+    const [orderStop] = await db
+      .select()
+      .from(orderStops)
+      .where(eq(orderStops.id, id));
+    return orderStop;
+  }
+
+  async updateOrderStop(id: number, orderStopData: Partial<InsertOrderStop>): Promise<OrderStop> {
+    const [orderStop] = await db
+      .update(orderStops)
+      .set({ ...orderStopData, updatedAt: new Date() })
+      .where(eq(orderStops.id, id))
+      .returning();
+    return orderStop;
+  }
+
+  async deleteOrderStop(id: number): Promise<void> {
+    await db.delete(orderStops).where(eq(orderStops.id, id));
+  }
+
+  async updateOrderStopStatus(id: number, status: string, actualDate?: string): Promise<OrderStop> {
+    const updateData: Partial<InsertOrderStop> = { 
+      status, 
+      updatedAt: new Date()
+    };
+    
+    if (actualDate) {
+      updateData.actualDate = actualDate;
+    }
+
+    const [orderStop] = await db
+      .update(orderStops)
+      .set(updateData)
+      .where(eq(orderStops.id, id))
+      .returning();
+    return orderStop;
   }
 
   // Dispatch operations

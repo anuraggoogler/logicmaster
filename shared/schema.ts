@@ -131,6 +131,28 @@ export const orders = pgTable("orders", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Order stops table for multiple pickups and dropoffs
+export const orderStops = pgTable("order_stops", {
+  id: serial("id").primaryKey(),
+  orderId: integer("order_id").references(() => orders.id, { onDelete: "cascade" }).notNull(),
+  stopType: text("stop_type").notNull(), // 'pickup' or 'dropoff'
+  stopNumber: integer("stop_number").notNull(), // sequence number
+  companyName: text("company_name"),
+  contactPerson: text("contact_person"),
+  phone: text("phone"),
+  email: text("email"),
+  address: text("address"),
+  city: text("city").notNull(),
+  state: text("state").notNull(),
+  zipCode: text("zip_code"),
+  scheduledDate: date("scheduled_date"),
+  actualDate: date("actual_date"),
+  status: text("status").default("pending"), // pending, completed, failed
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const dispatches = pgTable("dispatches", {
   id: serial("id").primaryKey(),
   orderId: integer("order_id").references(() => orders.id),
@@ -243,6 +265,14 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
   dispatch: one(dispatches),
   invoices: many(invoices),
   followUps: many(followUps),
+  orderStops: many(orderStops),
+}));
+
+export const orderStopsRelations = relations(orderStops, ({ one }) => ({
+  order: one(orders, {
+    fields: [orderStops.orderId],
+    references: [orders.id],
+  }),
 }));
 
 export const dispatchesRelations = relations(dispatches, ({ one, many }) => ({
@@ -345,6 +375,12 @@ export const insertOrderSchema = createInsertSchema(orders).omit({
   updatedAt: true,
 });
 
+export const insertOrderStopSchema = createInsertSchema(orderStops).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertDispatchSchema = createInsertSchema(dispatches).omit({
   id: true,
   createdAt: true,
@@ -385,6 +421,9 @@ export type InsertCarrier = z.infer<typeof insertCarrierSchema>;
 export type Carrier = typeof carriers.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type Order = typeof orders.$inferSelect;
+
+export type InsertOrderStop = z.infer<typeof insertOrderStopSchema>;
+export type OrderStop = typeof orderStops.$inferSelect;
 export type InsertDispatch = z.infer<typeof insertDispatchSchema>;
 export type Dispatch = typeof dispatches.$inferSelect;
 export type InsertQuote = z.infer<typeof insertQuoteSchema>;
