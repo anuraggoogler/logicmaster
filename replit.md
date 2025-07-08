@@ -142,6 +142,8 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 8, 2025: **ENHANCED ORDER MODAL**: Created comprehensive AddOrderModal with dynamic pickup/dropoff location management
 - July 8, 2025: **VISUAL ROUTE DISPLAY**: Added expandable route visualization in OrderList showing all pickup/dropoff stops
 - July 8, 2025: **STOP TRACKING**: Implemented individual stop status tracking (pending, completed, failed) with scheduled/actual dates
+- July 8, 2025: **SMART NOTIFICATIONS**: Implemented comprehensive notification center with priority-based alerts, database schema, and API endpoints
+- July 8, 2025: **NOTIFICATION CENTER DISABLED**: Temporarily disabled notification center per user request - components remain available for future activation
 
 ## Changelog
 - June 16, 2025. Initial setup

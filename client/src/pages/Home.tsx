@@ -31,7 +31,7 @@ import OrderList from "@/components/OrderList";
 import DispatchList from "@/components/DispatchList";
 import Invoices from "@/components/Invoices";
 import FollowUp from "@/components/FollowUp";
-import NotificationCenter from "@/components/NotificationCenter";
+// import NotificationCenter from "@/components/NotificationCenter";
 
 export default function Home() {
   const { user, logoutMutation } = useAuth();
@@ -171,9 +171,6 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-4">
               <ThemeToggle />
-              {user && (
-                <NotificationCenter />
-              )}
               {user && (
                 <div className="flex items-center gap-3">
                   <Card className="px-3 py-1 bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600">

@@ -3,22 +3,42 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertLeadSchema, type InsertLead } from "@shared/schema";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-
 
 interface AddLeadModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) {
+export default function AddLeadModal({
+  open,
+  onOpenChange,
+}: AddLeadModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showPartyPopper, setShowPartyPopper] = useState(false);
@@ -46,7 +66,7 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
       await apiRequest("POST", "/api/leads", data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/leads'] });
+      queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
       setShowPartyPopper(true);
       toast({
         title: "Success",
@@ -76,7 +96,7 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
         <DialogHeader>
           <DialogTitle>Add New Lead</DialogTitle>
         </DialogHeader>
-        
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -87,7 +107,10 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                   <FormItem>
                     <FormLabel>Company Name *</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., ABC Logistics Inc." {...field} />
+                      <Input
+                        placeholder="e.g., ABC Logistics Inc."
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -113,7 +136,11 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                   <FormItem>
                     <FormLabel>Email *</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="e.g., john.smith@company.com" {...field} />
+                      <Input
+                        type="email"
+                        placeholder="e.g., john.smith@company.com"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -126,16 +153,22 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                   <FormItem>
                     <FormLabel>Phone *</FormLabel>
                     <FormControl>
-                      <Input type="tel" placeholder="e.g., (555) 123-4567" {...field} />
+                      <Input
+                        type="tel"
+                        placeholder="e.g., (555) 123-4567"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            
+
             <div className="space-y-4">
-              <h4 className="text-md font-medium text-gray-900">Shipment Details</h4>
+              <h4 className="text-md font-medium text-gray-900">
+                Shipment Details
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -221,7 +254,10 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Equipment Type</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select equipment" />
@@ -229,7 +265,9 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="Dry Van">Dry Van</SelectItem>
-                          <SelectItem value="Refrigerated">Refrigerated</SelectItem>
+                          <SelectItem value="Refrigerated">
+                            Refrigerated
+                          </SelectItem>
                           <SelectItem value="Flatbed">Flatbed</SelectItem>
                           <SelectItem value="Step Deck">Step Deck</SelectItem>
                           <SelectItem value="Container">Container</SelectItem>
@@ -241,7 +279,7 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                 />
               </div>
             </div>
-            
+
             <FormField
               control={form.control}
               name="notes"
@@ -255,18 +293,18 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
                 </FormItem>
               )}
             />
-            
+
             <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-              <Button 
-                type="button" 
-                variant="outline" 
+              <Button
+                type="button"
+                variant="outline"
                 onClick={() => onOpenChange(false)}
                 disabled={createLeadMutation.isPending}
               >
                 Cancel
               </Button>
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 disabled={createLeadMutation.isPending}
                 className="bg-primary hover:bg-blue-700"
               >
@@ -276,11 +314,6 @@ export default function AddLeadModal({ open, onOpenChange }: AddLeadModalProps) 
           </form>
         </Form>
       </DialogContent>
-      
-      <PartyPopperAnimation 
-        isVisible={showPartyPopper} 
-        onComplete={() => setShowPartyPopper(false)} 
-      />
     </Dialog>
   );
 }
