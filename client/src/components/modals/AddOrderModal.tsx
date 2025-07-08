@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useState, useCallback } from "react";
+import { useForm, useFieldArray, Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, X, MapPin, Calendar, Package, Truck, Building, Phone, Mail, FileText } from "lucide-react";
@@ -96,6 +96,209 @@ const generateOrderNumber = () => {
   return `ORD-${Date.now()}`;
 };
 
+// Separate StopCard component to prevent re-renders
+const StopCard = ({ 
+  stopType, 
+  index, 
+  onRemove, 
+  canRemove,
+  control 
+}: { 
+  stopType: "pickup" | "dropoff"; 
+  index: number; 
+  onRemove: () => void; 
+  canRemove: boolean; 
+  control: Control<OrderFormData>;
+}) => {
+  const fieldArrayName = stopType === "pickup" ? "pickupStops" : "dropoffStops";
+  const stopNumber = index + 1;
+  const isPickup = stopType === "pickup";
+
+  return (
+    <Card className="relative">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base flex items-center gap-2">
+            {isPickup ? (
+              <MapPin className="w-4 h-4 text-blue-600" />
+            ) : (
+              <Package className="w-4 h-4 text-green-600" />
+            )}
+            {isPickup ? "Pickup" : "Dropoff"} Stop #{stopNumber}
+          </CardTitle>
+          {canRemove && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onRemove}
+              className="text-red-600 hover:text-red-700"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.companyName`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center gap-1">
+                  <Building className="w-3 h-3" />
+                  Company Name *
+                </FormLabel>
+                <FormControl>
+                  <Input {...field} placeholder="Enter company name" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.contactPerson`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Contact Person</FormLabel>
+                <FormControl>
+                  <Input {...field} placeholder="Enter contact person" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.phone`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center gap-1">
+                  <Phone className="w-3 h-3" />
+                  Phone
+                </FormLabel>
+                <FormControl>
+                  <Input {...field} placeholder="(555) 123-4567" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.email`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center gap-1">
+                  <Mail className="w-3 h-3" />
+                  Email
+                </FormLabel>
+                <FormControl>
+                  <Input {...field} type="email" placeholder="contact@company.com" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <FormField
+          control={control}
+          name={`${fieldArrayName}.${index}.address`}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Address *</FormLabel>
+              <FormControl>
+                <Input {...field} placeholder="Enter street address" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.city`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>City *</FormLabel>
+                <FormControl>
+                  <Input {...field} placeholder="Enter city" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.state`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>State *</FormLabel>
+                <FormControl>
+                  <Input {...field} placeholder="CA" maxLength={2} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.zipCode`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>ZIP Code</FormLabel>
+                <FormControl>
+                  <Input {...field} placeholder="12345" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.scheduledDate`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center gap-1">
+                  <Calendar className="w-3 h-3" />
+                  Scheduled Date
+                </FormLabel>
+                <FormControl>
+                  <Input {...field} type="date" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.notes`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center gap-1">
+                  <FileText className="w-3 h-3" />
+                  Notes
+                </FormLabel>
+                <FormControl>
+                  <Textarea {...field} placeholder="Additional notes..." rows={2} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -178,7 +381,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
         purchaseOrder: data.purchaseOrder || null,
         customerId: data.customerId,
         equipmentType: data.equipmentType,
-        weight: data.weight,
+        weight: data.weight.toString(),
         commodity: data.commodity,
         rate: data.rate,
         status: data.status,
@@ -188,18 +391,18 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
         shipperAddress: data.pickupStops[0]?.address || "",
         shipperCity: data.pickupStops[0]?.city || "",
         shipperState: data.pickupStops[0]?.state || "",
-        shipperZip: data.pickupStops[0]?.zipCode || "",
-        shipperContact: data.pickupStops[0]?.contactPerson || "",
-        shipperPhone: data.pickupStops[0]?.phone || "",
-        shipperEmail: data.pickupStops[0]?.email || "",
+        shipperZipCode: data.pickupStops[0]?.zipCode || null,
+        shipperContact: data.pickupStops[0]?.contactPerson || null,
+        shipperPhone: data.pickupStops[0]?.phone || null,
+        shipperEmail: data.pickupStops[0]?.email || null,
         consigneeName: data.dropoffStops[0]?.companyName || "",
         consigneeAddress: data.dropoffStops[0]?.address || "",
         consigneeCity: data.dropoffStops[0]?.city || "",
         consigneeState: data.dropoffStops[0]?.state || "",
-        consigneeZip: data.dropoffStops[0]?.zipCode || "",
-        consigneeContact: data.dropoffStops[0]?.contactPerson || "",
-        consigneePhone: data.dropoffStops[0]?.phone || "",
-        consigneeEmail: data.dropoffStops[0]?.email || "",
+        consigneeZipCode: data.dropoffStops[0]?.zipCode || null,
+        consigneeContact: data.dropoffStops[0]?.contactPerson || null,
+        consigneePhone: data.dropoffStops[0]?.phone || null,
+        consigneeEmail: data.dropoffStops[0]?.email || null,
         pickupDate: data.pickupStops[0]?.scheduledDate || null,
         deliveryDate: data.dropoffStops[0]?.scheduledDate || null,
       };
@@ -258,7 +461,49 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
         description: "Order created successfully",
       });
       onOpenChange(false);
-      form.reset();
+      form.reset({
+        orderNumber: generateOrderNumber(),
+        purchaseOrder: "",
+        customerId: 0,
+        equipmentType: "",
+        weight: 0,
+        commodity: "",
+        rate: 0,
+        status: "Needs Truck",
+        specialInstructions: "",
+        pickupStops: [
+          {
+            stopType: "pickup",
+            stopNumber: 1,
+            companyName: "",
+            contactPerson: "",
+            phone: "",
+            email: "",
+            address: "",
+            city: "",
+            state: "",
+            zipCode: "",
+            scheduledDate: "",
+            notes: "",
+          },
+        ],
+        dropoffStops: [
+          {
+            stopType: "dropoff",
+            stopNumber: 1,
+            companyName: "",
+            contactPerson: "",
+            phone: "",
+            email: "",
+            address: "",
+            city: "",
+            state: "",
+            zipCode: "",
+            scheduledDate: "",
+            notes: "",
+          },
+        ],
+      });
     },
     onError: (error) => {
       toast({
@@ -269,7 +514,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
     },
   });
 
-  const addPickupStop = () => {
+  const addPickupStop = useCallback(() => {
     appendPickup({
       stopType: "pickup",
       stopNumber: pickupFields.length + 1,
@@ -284,9 +529,9 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
       scheduledDate: "",
       notes: "",
     });
-  };
+  }, [appendPickup, pickupFields.length]);
 
-  const addDropoffStop = () => {
+  const addDropoffStop = useCallback(() => {
     appendDropoff({
       stopType: "dropoff",
       stopNumber: dropoffFields.length + 1,
@@ -301,210 +546,10 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
       scheduledDate: "",
       notes: "",
     });
-  };
+  }, [appendDropoff, dropoffFields.length]);
 
   const onSubmit = (data: OrderFormData) => {
     createOrderMutation.mutate(data);
-  };
-
-  const StopCard = ({ 
-    stopType, 
-    index, 
-    onRemove, 
-    canRemove 
-  }: { 
-    stopType: "pickup" | "dropoff"; 
-    index: number; 
-    onRemove: () => void; 
-    canRemove: boolean; 
-  }) => {
-    const fieldArrayName = stopType === "pickup" ? "pickupStops" : "dropoffStops";
-    const stopNumber = index + 1;
-    const isPickup = stopType === "pickup";
-
-    return (
-      <Card className="relative">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base flex items-center gap-2">
-              {isPickup ? (
-                <MapPin className="w-4 h-4 text-blue-600" />
-              ) : (
-                <Package className="w-4 h-4 text-green-600" />
-              )}
-              {isPickup ? "Pickup" : "Dropoff"} Stop #{stopNumber}
-            </CardTitle>
-            {canRemove && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={onRemove}
-                className="text-red-600 hover:text-red-700"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name={`${fieldArrayName}.${index}.companyName`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-1">
-                    <Building className="w-3 h-3" />
-                    Company Name *
-                  </FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Enter company name" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name={`${fieldArrayName}.${index}.contactPerson`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Contact Person</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Enter contact person" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name={`${fieldArrayName}.${index}.phone`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-1">
-                    <Phone className="w-3 h-3" />
-                    Phone
-                  </FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="(555) 123-4567" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name={`${fieldArrayName}.${index}.email`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-1">
-                    <Mail className="w-3 h-3" />
-                    Email
-                  </FormLabel>
-                  <FormControl>
-                    <Input {...field} type="email" placeholder="contact@company.com" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <FormField
-            control={form.control}
-            name={`${fieldArrayName}.${index}.address`}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Address *</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="Enter street address" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <FormField
-              control={form.control}
-              name={`${fieldArrayName}.${index}.city`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>City *</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Enter city" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name={`${fieldArrayName}.${index}.state`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>State *</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="CA" maxLength={2} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name={`${fieldArrayName}.${index}.zipCode`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>ZIP Code</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="12345" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name={`${fieldArrayName}.${index}.scheduledDate`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    Scheduled Date
-                  </FormLabel>
-                  <FormControl>
-                    <Input {...field} type="date" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name={`${fieldArrayName}.${index}.notes`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="flex items-center gap-1">
-                    <FileText className="w-3 h-3" />
-                    Notes
-                  </FormLabel>
-                  <FormControl>
-                    <Textarea {...field} placeholder="Additional notes..." rows={2} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-        </CardContent>
-      </Card>
-    );
   };
 
   return (
@@ -720,6 +765,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                   index={index}
                   onRemove={() => removePickup(index)}
                   canRemove={pickupFields.length > 1}
+                  control={form.control}
                 />
               ))}
             </div>
@@ -750,6 +796,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                   index={index}
                   onRemove={() => removeDropoff(index)}
                   canRemove={dropoffFields.length > 1}
+                  control={form.control}
                 />
               ))}
             </div>

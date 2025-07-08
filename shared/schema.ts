@@ -114,12 +114,12 @@ export const orders = pgTable("orders", {
   shipperAddress: text("shipper_address").notNull(),
   shipperCity: text("shipper_city").notNull(),
   shipperState: text("shipper_state").notNull(),
-  shipperZipCode: text("shipper_zip_code").notNull(),
+  shipperZipCode: text("shipper_zip_code"),
   consigneeCompany: text("consignee_company"),
   consigneeAddress: text("consignee_address").notNull(),
   consigneeCity: text("consignee_city").notNull(),
   consigneeState: text("consignee_state").notNull(),
-  consigneeZipCode: text("consignee_zip_code").notNull(),
+  consigneeZipCode: text("consignee_zip_code"),
   pickupDate: date("pickup_date").notNull(),
   deliveryDate: date("delivery_date"),
   equipmentType: text("equipment_type").notNull(),
@@ -398,6 +398,13 @@ export const insertOrderSchema = createInsertSchema(orders).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  shipperEmail: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
+  consigneeEmail: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
+  shipperState: z.string().length(2, "State must be 2 characters").optional().or(z.literal("")),
+  consigneeState: z.string().length(2, "State must be 2 characters").optional().or(z.literal("")),
+  rate: z.number().min(0, "Rate must be greater than or equal to 0"),
+  weight: z.string().optional(),
 });
 
 export const insertOrderStopSchema = createInsertSchema(orderStops).omit({
