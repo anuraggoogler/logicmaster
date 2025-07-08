@@ -1,0 +1,808 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { 
+  Plus, Search, Edit, Trash2, MapPin, Calendar, Package, Navigation, 
+  Truck, MoreVertical, X, DollarSign, Clock, CheckCircle, AlertCircle,
+  Route, Filter, FileText, Eye, Activity
+} from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import AddOrderModal from "@/components/modals/AddOrderModal";
+import { format } from "date-fns";
+
+export default function OrderManagement() {
+  const [isAddOrderModalOpen, setIsAddOrderModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [trackingModalOpen, setTrackingModalOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [activeTab, setActiveTab] = useState("list");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const [editForm, setEditForm] = useState({
+    customerName: '',
+    originCity: '',
+    originState: '',
+    destinationCity: '',
+    destinationState: '',
+    equipmentType: '',
+    rate: '',
+    pickupDate: '',
+    deliveryDate: '',
+    status: '',
+    commodity: '',
+    weight: ''
+  });
+
+  const { data: orders = [], isLoading } = useQuery({
+    queryKey: ['/api/orders'],
+  });
+
+  const { data: orderStops = [] } = useQuery({
+    queryKey: ['/api/orders', selectedOrder?.id, 'stops'],
+    queryFn: async () => {
+      if (!selectedOrder?.id) return [];
+      const res = await apiRequest('GET', `/api/orders/${selectedOrder.id}/stops`);
+      return res.json();
+    },
+    enabled: !!selectedOrder?.id,
+  });
+
+  const updateOrderMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest('PUT', `/api/orders/${data.id}`, data);
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+      setEditModalOpen(false);
+      
+      if (data.status === "delivered") {
+        toast({ title: "Order Delivered!", description: "Order has been successfully delivered." });
+      } else {
+        toast({ title: "Success", description: "Order updated successfully" });
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteOrderMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest('DELETE', `/api/orders/${id}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
+      toast({ title: "Success", description: "Order deleted successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleEditOrder = (order: any) => {
+    setSelectedOrder(order);
+    setEditForm({
+      customerName: order.customerName || '',
+      originCity: order.originCity || '',
+      originState: order.originState || '',
+      destinationCity: order.destinationCity || '',
+      destinationState: order.destinationState || '',
+      equipmentType: order.equipmentType || '',
+      rate: order.rate?.toString() || '',
+      pickupDate: order.pickupDate || '',
+      deliveryDate: order.deliveryDate || '',
+      status: order.status || '',
+      commodity: order.commodity || '',
+      weight: order.weight?.toString() || ''
+    });
+    setEditModalOpen(true);
+  };
+
+  const handleTrackOrder = (order: any) => {
+    setSelectedOrder(order);
+    setTrackingModalOpen(true);
+  };
+
+  const handleUpdateOrder = () => {
+    if (selectedOrder) {
+      updateOrderMutation.mutate({ 
+        id: selectedOrder.id, 
+        ...editForm,
+        rate: parseFloat(editForm.rate) || 0,
+        weight: parseInt(editForm.weight) || 0
+      });
+    }
+  };
+
+  const handleDeleteOrder = (id: number) => {
+    if (window.confirm("Are you sure you want to delete this order?")) {
+      deleteOrderMutation.mutate(id);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "pending": return "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-400 dark:border-yellow-800";
+      case "in_transit": return "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800";
+      case "delivered": return "bg-green-100 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800";
+      case "cancelled": return "bg-red-100 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800";
+      default: return "bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-900/20 dark:text-gray-400 dark:border-gray-800";
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "pending": return <Clock className="w-4 h-4" />;
+      case "in_transit": return <Truck className="w-4 h-4" />;
+      case "delivered": return <CheckCircle className="w-4 h-4" />;
+      case "cancelled": return <X className="w-4 h-4" />;
+      default: return <Calendar className="w-4 h-4" />;
+    }
+  };
+
+  const getProgressPercentage = (status: string) => {
+    switch (status) {
+      case "pending": return 25;
+      case "in_transit": return 75;
+      case "delivered": return 100;
+      case "cancelled": return 0;
+      default: return 0;
+    }
+  };
+
+  const formatCurrency = (amount: number | string) => {
+    const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    if (isNaN(numAmount)) return '$0.00';
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }).format(numAmount);
+  };
+
+  const formatDate = (dateString: string) => {
+    if (!dateString) return '-';
+    try {
+      return format(new Date(dateString), 'MMM dd, yyyy');
+    } catch {
+      return '-';
+    }
+  };
+
+  const formatDateTime = (dateString: string) => {
+    if (!dateString) return '-';
+    try {
+      return format(new Date(dateString), 'MMM dd, yyyy HH:mm');
+    } catch {
+      return '-';
+    }
+  };
+
+  const filteredOrders = orders.filter((order: any) => {
+    const matchesSearch = order.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         order.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         order.originCity?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         order.destinationCity?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === "all" || order.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  const getOrderStats = () => {
+    const total = orders.length;
+    const pending = orders.filter((o: any) => o.status === 'pending').length;
+    const inTransit = orders.filter((o: any) => o.status === 'in_transit').length;
+    const delivered = orders.filter((o: any) => o.status === 'delivered').length;
+    const cancelled = orders.filter((o: any) => o.status === 'cancelled').length;
+    
+    return { total, pending, inTransit, delivered, cancelled };
+  };
+
+  const stats = getOrderStats();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" role="status"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Order Management</h1>
+              <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                Manage freight orders, track shipments, and monitor delivery progress
+              </p>
+            </div>
+            <Button 
+              onClick={() => setIsAddOrderModalOpen(true)} 
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Create New Order
+            </Button>
+          </div>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Orders</p>
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.total}</p>
+                </div>
+                <Package className="w-8 h-8 text-blue-600" />
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Pending</p>
+                  <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
+                </div>
+                <Clock className="w-8 h-8 text-yellow-600" />
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-400">In Transit</p>
+                  <p className="text-2xl font-bold text-blue-600">{stats.inTransit}</p>
+                </div>
+                <Truck className="w-8 h-8 text-blue-600" />
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Delivered</p>
+                  <p className="text-2xl font-bold text-green-600">{stats.delivered}</p>
+                </div>
+                <CheckCircle className="w-8 h-8 text-green-600" />
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Cancelled</p>
+                  <p className="text-2xl font-bold text-red-600">{stats.cancelled}</p>
+                </div>
+                <X className="w-8 h-8 text-red-600" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content */}
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="list">Order List</TabsTrigger>
+            <TabsTrigger value="tracking">Order Tracking</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="list" className="mt-6">
+            {/* Filters */}
+            <Card className="mb-6">
+              <CardContent className="p-4">
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <div className="flex-1">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Input
+                        placeholder="Search orders, customers, or locations..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                  </div>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-full sm:w-48">
+                      <SelectValue placeholder="Filter by status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Status</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="in_transit">In Transit</SelectItem>
+                      <SelectItem value="delivered">Delivered</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Orders Grid */}
+            {filteredOrders.length === 0 ? (
+              <Card>
+                <CardContent className="py-12">
+                  <div className="text-center">
+                    <Package className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No orders found</h3>
+                    <p className="text-gray-500 dark:text-gray-400 mb-4">
+                      {searchTerm || statusFilter !== "all" 
+                        ? "No orders match your current filters" 
+                        : "Get started by creating your first order"}
+                    </p>
+                    <Button onClick={() => setIsAddOrderModalOpen(true)} className="bg-blue-600 hover:bg-blue-700">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Create Order
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                {filteredOrders.map((order: any) => (
+                  <Card key={order.id} className="hover:shadow-lg transition-shadow">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                          <div>
+                            <CardTitle className="text-lg font-semibold">
+                              {order.orderNumber || 'N/A'}
+                            </CardTitle>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              {order.customerName || 'Unknown Customer'}
+                            </p>
+                          </div>
+                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleTrackOrder(order)}>
+                              <Eye className="w-4 h-4 mr-2" />
+                              Track Order
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleEditOrder(order)}>
+                              <Edit className="w-4 h-4 mr-2" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem 
+                              onClick={() => handleDeleteOrder(order.id)}
+                              className="text-red-600 dark:text-red-400"
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                      <Badge className={`${getStatusColor(order.status)} inline-flex items-center gap-1 w-fit`}>
+                        {getStatusIcon(order.status)}
+                        {order.status?.replace('_', ' ').toUpperCase() || 'UNKNOWN'}
+                      </Badge>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {/* Route */}
+                        <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                          <MapPin className="w-4 h-4 text-gray-400" />
+                          <span className="truncate">{order.originCity || 'Unknown'}, {order.originState || 'Unknown'}</span>
+                          <Navigation className="w-4 h-4 text-gray-400 rotate-90" />
+                          <span className="truncate">{order.destinationCity || 'Unknown'}, {order.destinationState || 'Unknown'}</span>
+                        </div>
+
+                        {/* Progress */}
+                        <div>
+                          <div className="flex justify-between text-sm mb-1">
+                            <span className="text-gray-600 dark:text-gray-400">Progress</span>
+                            <span className="font-medium">{getProgressPercentage(order.status)}%</span>
+                          </div>
+                          <Progress value={getProgressPercentage(order.status)} className="h-2" />
+                        </div>
+
+                        {/* Details */}
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div>
+                            <p className="text-gray-600 dark:text-gray-400">Rate</p>
+                            <p className="font-medium text-green-600 dark:text-green-400">
+                              {formatCurrency(order.rate || 0)}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-gray-600 dark:text-gray-400">Equipment</p>
+                            <Badge variant="outline" className="text-xs">
+                              {order.equipmentType || 'N/A'}
+                            </Badge>
+                          </div>
+                          <div>
+                            <p className="text-gray-600 dark:text-gray-400">Pickup</p>
+                            <p className="font-medium">{formatDate(order.pickupDate)}</p>
+                          </div>
+                          <div>
+                            <p className="text-gray-600 dark:text-gray-400">Delivery</p>
+                            <p className="font-medium">{formatDate(order.deliveryDate)}</p>
+                          </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex gap-2 pt-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleTrackOrder(order)}
+                            className="flex-1"
+                          >
+                            <Activity className="w-4 h-4 mr-2" />
+                            Track
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleEditOrder(order)}
+                            className="flex-1"
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="tracking" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Order Tracking</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <Route className="w-16 h-16 mx-auto text-gray-400 mb-4" />
+                  <p className="text-gray-600 dark:text-gray-400">
+                    Select an order from the list to view tracking details
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="analytics" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Order Analytics</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-8">
+                  <FileText className="w-16 h-16 mx-auto text-gray-400 mb-4" />
+                  <p className="text-gray-600 dark:text-gray-400">
+                    Analytics dashboard coming soon
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* Order Tracking Modal */}
+      <Dialog open={trackingModalOpen} onOpenChange={setTrackingModalOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Order Tracking - {selectedOrder?.orderNumber}</DialogTitle>
+          </DialogHeader>
+          {selectedOrder && (
+            <div className="space-y-6">
+              {/* Order Summary */}
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Customer</p>
+                    <p className="font-medium">{selectedOrder.customerName || 'N/A'}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Status</p>
+                    <Badge className={`${getStatusColor(selectedOrder.status)} inline-flex items-center gap-1 w-fit`}>
+                      {getStatusIcon(selectedOrder.status)}
+                      {selectedOrder.status?.replace('_', ' ').toUpperCase() || 'UNKNOWN'}
+                    </Badge>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Rate</p>
+                    <p className="font-medium text-green-600">{formatCurrency(selectedOrder.rate || 0)}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Progress Timeline */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Delivery Progress</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-4">
+                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                      <CheckCircle className="w-4 h-4 text-green-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium">Order Created</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {formatDateTime(selectedOrder.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center space-x-4">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                      ['in_transit', 'delivered'].includes(selectedOrder.status) 
+                        ? 'bg-green-100' 
+                        : 'bg-gray-100'
+                    }`}>
+                      <Truck className={`w-4 h-4 ${
+                        ['in_transit', 'delivered'].includes(selectedOrder.status) 
+                          ? 'text-green-600' 
+                          : 'text-gray-400'
+                      }`} />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium">In Transit</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {selectedOrder.status === 'in_transit' || selectedOrder.status === 'delivered'
+                          ? 'Order is on the way'
+                          : 'Waiting for pickup'}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center space-x-4">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                      selectedOrder.status === 'delivered' 
+                        ? 'bg-green-100' 
+                        : 'bg-gray-100'
+                    }`}>
+                      <Package className={`w-4 h-4 ${
+                        selectedOrder.status === 'delivered' 
+                          ? 'text-green-600' 
+                          : 'text-gray-400'
+                      }`} />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium">Delivered</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {selectedOrder.status === 'delivered'
+                          ? formatDateTime(selectedOrder.deliveryDate)
+                          : 'Pending delivery'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Route Details */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Route Information</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                    <h4 className="font-medium mb-2">Origin</h4>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {selectedOrder.originCity || 'Unknown'}, {selectedOrder.originState || 'Unknown'}
+                    </p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      Pickup: {formatDate(selectedOrder.pickupDate)}
+                    </p>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                    <h4 className="font-medium mb-2">Destination</h4>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {selectedOrder.destinationCity || 'Unknown'}, {selectedOrder.destinationState || 'Unknown'}
+                    </p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      Delivery: {formatDate(selectedOrder.deliveryDate)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Additional Details */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Order Details</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Equipment Type</p>
+                    <p className="font-medium">{selectedOrder.equipmentType || 'N/A'}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Weight</p>
+                    <p className="font-medium">{selectedOrder.weight || 'N/A'} lbs</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Commodity</p>
+                    <p className="font-medium">{selectedOrder.commodity || 'N/A'}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Order Modal */}
+      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Order</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="customerName">Customer Name</Label>
+              <Input
+                id="customerName"
+                value={editForm.customerName}
+                onChange={(e) => setEditForm({...editForm, customerName: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="equipmentType">Equipment Type</Label>
+              <Select value={editForm.equipmentType} onValueChange={(value) => setEditForm({...editForm, equipmentType: value})}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select equipment" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Dry Van">Dry Van</SelectItem>
+                  <SelectItem value="Refrigerated">Refrigerated</SelectItem>
+                  <SelectItem value="Flatbed">Flatbed</SelectItem>
+                  <SelectItem value="Step Deck">Step Deck</SelectItem>
+                  <SelectItem value="Container">Container</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="originCity">Origin City</Label>
+              <Input
+                id="originCity"
+                value={editForm.originCity}
+                onChange={(e) => setEditForm({...editForm, originCity: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="originState">Origin State</Label>
+              <Input
+                id="originState"
+                value={editForm.originState}
+                onChange={(e) => setEditForm({...editForm, originState: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="destinationCity">Destination City</Label>
+              <Input
+                id="destinationCity"
+                value={editForm.destinationCity}
+                onChange={(e) => setEditForm({...editForm, destinationCity: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="destinationState">Destination State</Label>
+              <Input
+                id="destinationState"
+                value={editForm.destinationState}
+                onChange={(e) => setEditForm({...editForm, destinationState: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="rate">Rate ($)</Label>
+              <Input
+                id="rate"
+                type="number"
+                step="0.01"
+                min="0"
+                value={editForm.rate}
+                onChange={(e) => setEditForm({...editForm, rate: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="weight">Weight (lbs)</Label>
+              <Input
+                id="weight"
+                type="number"
+                min="0"
+                value={editForm.weight}
+                onChange={(e) => setEditForm({...editForm, weight: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="commodity">Commodity</Label>
+              <Input
+                id="commodity"
+                value={editForm.commodity}
+                onChange={(e) => setEditForm({...editForm, commodity: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="status">Status</Label>
+              <Select value={editForm.status} onValueChange={(value) => setEditForm({...editForm, status: value})}>
+                <SelectTrigger className="mt-1">
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="in_transit">In Transit</SelectItem>
+                  <SelectItem value="delivered">Delivered</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="pickupDate">Pickup Date</Label>
+              <Input
+                id="pickupDate"
+                type="date"
+                value={editForm.pickupDate}
+                onChange={(e) => setEditForm({...editForm, pickupDate: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="deliveryDate">Delivery Date</Label>
+              <Input
+                id="deliveryDate"
+                type="date"
+                value={editForm.deliveryDate}
+                onChange={(e) => setEditForm({...editForm, deliveryDate: e.target.value})}
+                className="mt-1"
+              />
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row justify-end gap-2 mt-6">
+            <Button variant="outline" onClick={() => setEditModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleUpdateOrder} disabled={updateOrderMutation.isPending}>
+              {updateOrderMutation.isPending ? "Updating..." : "Update Order"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <AddOrderModal open={isAddOrderModalOpen} onOpenChange={setIsAddOrderModalOpen} />
+    </div>
+  );
+}

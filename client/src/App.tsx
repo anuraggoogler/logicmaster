@@ -13,6 +13,7 @@ import LeadsPage from "@/pages/LeadsPage";
 import QuotesPage from "@/pages/QuotesPage";
 import InvoicesPage from "@/pages/InvoicesPage";
 import SettingsPage from "@/pages/SettingsPage";
+import OrderManagement from "@/pages/OrderManagement";
 import LeadsQuotes from "@/components/LeadsQuotes";
 import CustomerList from "@/components/CustomerList";
 import CarrierList from "@/components/CarrierList";
@@ -53,7 +54,7 @@ function Router() {
           {/* <Route path="/leads-quotes" component={LeadsQuotes} /> */}
           <Route path="/customers" component={CustomerList} />
           {/* <Route path="/carriers" component={CarrierList} /> */}
-          <Route path="/orders" component={OrderList} />
+          <Route path="/orders" component={OrderManagement} />
           {/* <Route path="/dispatches" component={DispatchList} /> */}
           <Route path="/invoices" component={InvoicesPage} />
           {/* <Route path="/followups" component={FollowUp} /> */}
