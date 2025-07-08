@@ -233,6 +233,26 @@ export const followUps = pgTable("follow_ups", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  type: varchar("type", { length: 50 }).notNull(), // order_update, deadline_alert, system_alert, follow_up_due, etc.
+  title: varchar("title", { length: 200 }).notNull(),
+  message: text("message").notNull(),
+  priority: varchar("priority", { length: 20 }).default("medium"), // low, medium, high, critical
+  category: varchar("category", { length: 50 }).notNull(), // orders, leads, customers, system, deadlines
+  entityType: varchar("entity_type", { length: 50 }), // order, lead, customer, follow_up
+  entityId: integer("entity_id"), // ID of the related entity
+  actionUrl: varchar("action_url", { length: 500 }), // URL to navigate to for action
+  actionLabel: varchar("action_label", { length: 100 }), // Label for action button
+  isRead: boolean("is_read").default(false),
+  isArchived: boolean("is_archived").default(false),
+  expiresAt: timestamp("expires_at"), // When notification should auto-expire
+  metadata: jsonb("metadata"), // Additional context data
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const leadsRelations = relations(leads, ({ many }) => ({
   quotes: many(quotes),
@@ -336,6 +356,13 @@ export const followUpsRelations = relations(followUps, ({ one }) => ({
   }),
   assignedUser: one(users, {
     fields: [followUps.assignedTo],
+    references: [users.id],
+  }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
     references: [users.id],
   }),
 }));
