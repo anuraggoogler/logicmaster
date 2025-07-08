@@ -581,16 +581,16 @@ export default function OrderManagement() {
                       <div className="space-y-4">
                         {/* Route Summary */}
                         <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
-                          <div className="flex items-center justify-between text-sm">
-                            <div className="flex items-center space-x-2">
-                              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          <div className="flex items-center space-x-3 text-sm">
+                            <div className="flex items-center space-x-2 flex-1 min-w-0">
+                              <div className="w-2 h-2 bg-green-500 rounded-full flex-shrink-0"></div>
                               <span className="font-medium text-gray-900 dark:text-white truncate">
                                 {order.shipperCity || order.originCity || 'Unknown'}, {order.shipperState || order.originState || 'Unknown'}
                               </span>
                             </div>
-                            <Navigation className="w-4 h-4 text-gray-400 animate-pulse" />
-                            <div className="flex items-center space-x-2">
-                              <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                            <Navigation className="w-4 h-4 text-gray-400 animate-pulse flex-shrink-0" />
+                            <div className="flex items-center space-x-2 flex-1 min-w-0">
+                              <div className="w-2 h-2 bg-red-500 rounded-full flex-shrink-0"></div>
                               <span className="font-medium text-gray-900 dark:text-white truncate">
                                 {order.consigneeCity || order.destinationCity || 'Unknown'}, {order.consigneeState || order.destinationState || 'Unknown'}
                               </span>
