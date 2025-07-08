@@ -402,13 +402,17 @@ export class DatabaseStorage implements IStorage {
         id: orders.id,
         orderNumber: orders.orderNumber,
         customerName: customers.companyName,
-        originCity: orders.originCity,
-        originState: orders.originState,
-        destinationCity: orders.destinationCity,
-        destinationState: orders.destinationState,
+        shipperCity: orders.shipperCity,
+        shipperState: orders.shipperState,
+        consigneeCity: orders.consigneeCity,
+        consigneeState: orders.consigneeState,
         pickupDate: orders.pickupDate,
+        deliveryDate: orders.deliveryDate,
         status: orders.status,
-        customerRate: orders.customerRate,
+        rate: orders.rate,
+        equipmentType: orders.equipmentType,
+        commodity: orders.commodity,
+        weight: orders.weight,
         createdAt: orders.createdAt,
       })
       .from(orders)
@@ -644,7 +648,7 @@ export class DatabaseStorage implements IStorage {
 
     const [revenueResult] = await db
       .select({
-        revenue: sql<number>`COALESCE(SUM(${orders.customerRate}), 0)`
+        revenue: sql<number>`COALESCE(SUM(CAST(${orders.rate} AS DECIMAL)), 0)`
       })
       .from(orders)
       .where(
