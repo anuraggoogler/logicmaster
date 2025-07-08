@@ -401,6 +401,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
         orderNumber: data.orderNumber,
         purchaseOrder: data.purchaseOrder || null,
         customerId: data.customerId,
+        leadId: null, // Set to null when creating orders directly from form
         equipmentType: data.equipmentType,
         weight: data.weight.toString(),
         commodity: data.commodity,

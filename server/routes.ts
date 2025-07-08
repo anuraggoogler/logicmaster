@@ -245,7 +245,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      if (rawData.leadId) {
+      // Ensure leadId is null if not provided or invalid
+      if (rawData.leadId === undefined || rawData.leadId === null || rawData.leadId === '') {
+        rawData.leadId = null;
+      } else if (rawData.leadId) {
         const lead = await storage.getLead(rawData.leadId);
         if (!lead) {
           console.log(`Lead ID ${rawData.leadId} not found, setting to null`);

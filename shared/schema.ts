@@ -399,6 +399,7 @@ export const insertOrderSchema = createInsertSchema(orders).omit({
   createdAt: true,
   updatedAt: true,
 }).extend({
+  leadId: z.number().optional().nullable(),
   shipperEmail: z.string().email("Please enter a valid email address").optional().or(z.literal("")).or(z.null()),
   consigneeEmail: z.string().email("Please enter a valid email address").optional().or(z.literal("")).or(z.null()),
   shipperState: z.string().max(2, "State must be 2 characters").transform((val) => val ? val.toUpperCase() : "").optional().or(z.literal("")),
