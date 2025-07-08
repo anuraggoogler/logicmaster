@@ -107,6 +107,7 @@ export const carriers = pgTable("carriers", {
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   orderNumber: text("order_number").notNull().unique(),
+  purchaseOrder: text("purchase_order"),
   customerId: integer("customer_id").references(() => customers.id),
   leadId: integer("lead_id").references(() => leads.id),
   shipperCompany: text("shipper_company"),

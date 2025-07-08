@@ -27,6 +27,7 @@ export default function OrderList() {
 
   const [editForm, setEditForm] = useState({
     customerName: '',
+    purchaseOrder: '',
     shipperCity: '',
     shipperState: '',
     consigneeCity: '',
@@ -90,6 +91,7 @@ export default function OrderList() {
     setSelectedOrder(order);
     setEditForm({
       customerName: order.customerName || '',
+      purchaseOrder: order.purchaseOrder || '',
       shipperCity: order.shipperCity || order.originCity || '',
       shipperState: order.shipperState || order.originState || '',
       consigneeCity: order.consigneeCity || order.destinationCity || '',
@@ -245,6 +247,7 @@ export default function OrderList() {
   const filteredOrders = orders.filter((order: any) => {
     const matchesSearch = order.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          order.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         order.purchaseOrder?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          order.shipperCity?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          order.consigneeCity?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          order.originCity?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -376,6 +379,11 @@ export default function OrderList() {
                       <div className="text-sm font-medium text-gray-900 dark:text-white">
                         {order.customerName || 'Unknown Customer'}
                       </div>
+                      {order.purchaseOrder && (
+                        <div className="text-xs text-gray-600 dark:text-gray-400">
+                          PO: {order.purchaseOrder}
+                        </div>
+                      )}
                       <Badge className={`${getStatusColor(order.status)} inline-flex items-center gap-1`}>
                         {getStatusIcon(order.status)}
                         {order.status?.replace('_', ' ').toUpperCase() || 'UNKNOWN'}
@@ -440,6 +448,9 @@ export default function OrderList() {
                             Order #
                           </th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            PO #
+                          </th>
+                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                             Customer
                           </th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -488,6 +499,11 @@ export default function OrderList() {
                                     {order.orderNumber || 'N/A'}
                                   </span>
                                 </div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                  {order.purchaseOrder || 'N/A'}
+                                </span>
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap">
                                 <span className="text-sm text-gray-900 dark:text-white">
@@ -554,7 +570,7 @@ export default function OrderList() {
                             
                             <CollapsibleContent asChild>
                               <tr>
-                                <td colSpan={10} className="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700">
+                                <td colSpan={11} className="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700">
                                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                     <div>
                                       <h4 className="font-semibold mb-3 text-gray-900 dark:text-white">Order Details</h4>
@@ -657,6 +673,16 @@ export default function OrderList() {
                 value={editForm.customerName}
                 onChange={(e) => setEditForm({...editForm, customerName: e.target.value})}
                 className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="purchaseOrder">Purchase Order</Label>
+              <Input
+                id="purchaseOrder"
+                value={editForm.purchaseOrder}
+                onChange={(e) => setEditForm({...editForm, purchaseOrder: e.target.value})}
+                className="mt-1"
+                placeholder="Enter purchase order number"
               />
             </div>
             <div>

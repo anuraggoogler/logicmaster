@@ -105,6 +105,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
     resolver: zodResolver(insertOrderSchema),
     defaultValues: {
       orderNumber: `ORD-${Date.now()}`,
+      purchaseOrder: "",
       customerId: null,
       leadId: null,
       originCompany: "",
@@ -328,6 +329,19 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                         <FormLabel>Order Number *</FormLabel>
                         <FormControl>
                           <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="purchaseOrder"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Purchase Order</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="Enter purchase order number" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
