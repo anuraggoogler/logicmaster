@@ -775,10 +775,11 @@ Generated on: ${new Date().toLocaleString()}
     }
   });
 
-  // User management routes
+  // User management routes (Admin only)
   app.get("/api/users", isAuthenticated, requireRole("admin"), async (req, res) => {
     try {
       const users = await storage.getAllUsers();
+      console.log(`[AUDIT] User ${(req as any).user?.username} fetching all users`);
       res.json(users);
     } catch (error) {
       console.error("Error fetching users:", error);
@@ -793,6 +794,7 @@ Generated on: ${new Date().toLocaleString()}
       if (userData.password) {
         userData.password = await hashPassword(userData.password);
       }
+      console.log(`[AUDIT] User ${(req as any).user?.username} creating user: ${userData.username} with role: ${userData.role}`);
       const user = await storage.createUser(userData);
       res.status(201).json(user);
     } catch (error) {

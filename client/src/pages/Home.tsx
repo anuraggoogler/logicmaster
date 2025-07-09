@@ -31,6 +31,7 @@ import OrderList from "@/components/OrderList";
 import DispatchList from "@/components/DispatchList";
 import Invoices from "@/components/Invoices";
 import FollowUp from "@/components/FollowUp";
+import UserManagement from "@/components/UserManagement";
 // import NotificationCenter from "@/components/NotificationCenter";
 
 export default function Home() {
@@ -49,6 +50,7 @@ export default function Home() {
     // { path: "/dispatches", icon: CheckSquare, label: "Dispatches" },
     { path: "/invoices", icon: DollarSign, label: "Invoices" },
     // { path: "/followups", icon: CheckSquare, label: "Follow-ups" },
+    ...(permissions.canManageUsers ? [{ path: "/users", icon: User, label: "User Management" }] : []),
   ];
 
   const isActive = (path: string) => {
@@ -214,6 +216,7 @@ export default function Home() {
             <Route path="/dispatches" component={DispatchList} />
             <Route path="/invoices" component={Invoices} />
             <Route path="/followups" component={FollowUp} />
+            <Route path="/users" component={UserManagement} />
           </Switch>
         </main>
       </div>

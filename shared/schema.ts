@@ -57,6 +57,8 @@ export const leads = pgTable("leads", {
   followUpDate: date("follow_up_date"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: varchar("created_by").references(() => users.id),
+  updatedBy: varchar("updated_by").references(() => users.id),
 });
 
 export const customers = pgTable("customers", {
@@ -79,6 +81,8 @@ export const customers = pgTable("customers", {
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: varchar("created_by").references(() => users.id),
+  updatedBy: varchar("updated_by").references(() => users.id),
 });
 
 export const carriers = pgTable("carriers", {
@@ -102,6 +106,8 @@ export const carriers = pgTable("carriers", {
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: varchar("created_by").references(() => users.id),
+  updatedBy: varchar("updated_by").references(() => users.id),
 });
 
 export const orders = pgTable("orders", {
@@ -130,6 +136,8 @@ export const orders = pgTable("orders", {
   specialInstructions: text("special_instructions"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: varchar("created_by").references(() => users.id),
+  updatedBy: varchar("updated_by").references(() => users.id),
 });
 
 // Order stops table for multiple pickups and dropoffs
@@ -152,6 +160,8 @@ export const orderStops = pgTable("order_stops", {
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: varchar("created_by").references(() => users.id),
+  updatedBy: varchar("updated_by").references(() => users.id),
 });
 
 export const dispatches = pgTable("dispatches", {
