@@ -455,6 +455,7 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
   createdAt: true,
   updatedAt: true,
 });

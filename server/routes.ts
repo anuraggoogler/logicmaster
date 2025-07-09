@@ -790,12 +790,21 @@ Generated on: ${new Date().toLocaleString()}
   app.post("/api/users", isAuthenticated, requireRole("admin"), async (req, res) => {
     try {
       const userData = insertUserSchema.parse(req.body);
+      // Generate unique ID for the user
+      const userId = `user-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
       // Hash the password before creating the user
       if (userData.password) {
         userData.password = await hashPassword(userData.password);
       }
+      
+      const userWithId = {
+        ...userData,
+        id: userId,
+      };
+      
       console.log(`[AUDIT] User ${(req as any).user?.username} creating user: ${userData.username} with role: ${userData.role}`);
-      const user = await storage.createUser(userData);
+      const user = await storage.createUser(userWithId);
       res.status(201).json(user);
     } catch (error) {
       console.error("Error creating user:", error);
