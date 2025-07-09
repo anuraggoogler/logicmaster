@@ -18,11 +18,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+
 import {
   Plus,
   Search,
@@ -764,33 +760,20 @@ export default function OrderList() {
                           <Edit className="w-3 h-3 mr-1" />
                           Edit
                         </Button>
-                        <Collapsible
-                          open={expandedOrderId === order.id}
-                          onOpenChange={(open) =>
-                            setExpandedOrderId(open ? order.id : null)
-                          }
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-9 text-xs hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
+                          onClick={() => setExpandedOrderId(expandedOrderId === order.id ? null : order.id)}
                         >
-                          <CollapsibleTrigger asChild>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-9 text-xs hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
-                            >
-                              <Route className="w-3 h-3 mr-1" />
-                              {expandedOrderId === order.id ? "Hide" : "Route"}
-                              {expandedOrderId === order.id ? (
-                                <ChevronUp className="w-3 h-3 ml-1" />
-                              ) : (
-                                <ChevronDown className="w-3 h-3 ml-1" />
-                              )}
-                            </Button>
-                          </CollapsibleTrigger>
-                          <CollapsibleContent className="w-full">
-                            <div className="w-full overflow-visible">
-                              <MobileRouteDetails orderId={order.id} />
-                            </div>
-                          </CollapsibleContent>
-                        </Collapsible>
+                          <Route className="w-3 h-3 mr-1" />
+                          {expandedOrderId === order.id ? "Hide" : "Route"}
+                          {expandedOrderId === order.id ? (
+                            <ChevronUp className="w-3 h-3 ml-1" />
+                          ) : (
+                            <ChevronDown className="w-3 h-3 ml-1" />
+                          )}
+                        </Button>
                         <Button
                           variant="outline"
                           size="sm"
@@ -809,6 +792,13 @@ export default function OrderList() {
                       </div>
                     </div>
                   </CardContent>
+                  
+                  {/* Route Details Section */}
+                  {expandedOrderId === order.id && (
+                    <div className="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                      <MobileRouteDetails orderId={order.id} />
+                    </div>
+                  )}
                 </Card>
               ))}
             </div>

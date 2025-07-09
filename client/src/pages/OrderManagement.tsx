@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+
 import { 
   Plus, Search, Edit, Trash2, MapPin, Calendar, Package, Navigation, 
   Truck, MoreVertical, X, DollarSign, Clock, CheckCircle, AlertCircle,
@@ -664,20 +664,16 @@ export default function OrderManagement() {
                             <Edit className="w-3 h-3 mr-1" />
                             Edit
                           </Button>
-                          <Collapsible open={expandedOrderId === order.id} onOpenChange={(open) => setExpandedOrderId(open ? order.id : null)}>
-                            <CollapsibleTrigger asChild>
-                              <Button variant="outline" size="sm" className="h-9 text-xs hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors">
-                                <Route className="w-3 h-3 mr-1" />
-                                {expandedOrderId === order.id ? "Hide" : "Route"}
-                                {expandedOrderId === order.id ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
-                              </Button>
-                            </CollapsibleTrigger>
-                            <CollapsibleContent className="w-full">
-                              <div className="w-full overflow-visible">
-                                <MobileRouteDetails orderId={order.id} />
-                              </div>
-                            </CollapsibleContent>
-                          </Collapsible>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-9 text-xs hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
+                            onClick={() => setExpandedOrderId(expandedOrderId === order.id ? null : order.id)}
+                          >
+                            <Route className="w-3 h-3 mr-1" />
+                            {expandedOrderId === order.id ? "Hide" : "Route"}
+                            {expandedOrderId === order.id ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
+                          </Button>
                           <Button
                             variant="outline"
                             size="sm"
@@ -690,6 +686,13 @@ export default function OrderManagement() {
                         </div>
                       </div>
                     </CardContent>
+                    
+                    {/* Route Details Section */}
+                    {expandedOrderId === order.id && (
+                      <div className="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                        <MobileRouteDetails orderId={order.id} />
+                      </div>
+                    )}
                   </Card>
                 ))}
               </div>
