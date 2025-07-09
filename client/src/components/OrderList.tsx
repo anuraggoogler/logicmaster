@@ -35,6 +35,9 @@ import {
   X,
   DollarSign,
   Route,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -497,6 +500,8 @@ export default function OrderList() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [expandedOrder, setExpandedOrder] = useState<number | null>(null);
+  const [sortField, setSortField] = useState<string>("");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -761,10 +766,53 @@ export default function OrderList() {
       statusFilter === "all" || order.status === statusFilter;
 
     return matchesSearch && matchesStatus;
+  }).sort((a: any, b: any) => {
+    if (!sortField) return 0;
+    
+    let aValue = a[sortField];
+    let bValue = b[sortField];
+    
+    // Handle special cases for sorting
+    if (sortField === "rate") {
+      aValue = parseFloat(aValue) || 0;
+      bValue = parseFloat(bValue) || 0;
+    } else if (sortField === "pickupDate" || sortField === "deliveryDate" || sortField === "createdAt") {
+      aValue = new Date(aValue).getTime();
+      bValue = new Date(bValue).getTime();
+    } else {
+      aValue = String(aValue || "").toLowerCase();
+      bValue = String(bValue || "").toLowerCase();
+    }
+    
+    if (sortDirection === "asc") {
+      return aValue > bValue ? 1 : aValue < bValue ? -1 : 0;
+    } else {
+      return aValue < bValue ? 1 : aValue > bValue ? -1 : 0;
+    }
   });
 
   const toggleExpansion = (orderId: number) => {
     setExpandedOrder(expandedOrder === orderId ? null : orderId);
+  };
+
+  const handleSort = (field: string) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
+  };
+
+  const getSortIcon = (field: string) => {
+    if (sortField !== field) {
+      return <ArrowUpDown className="w-3 h-3 text-gray-400" />;
+    }
+    return sortDirection === "asc" ? (
+      <ArrowUp className="w-3 h-3 text-blue-600" />
+    ) : (
+      <ArrowDown className="w-3 h-3 text-blue-600" />
+    );
   };
 
   if (isLoading) {
@@ -829,6 +877,38 @@ export default function OrderList() {
                   <SelectItem value="cancelled">Cancelled</SelectItem>
                 </SelectContent>
               </Select>
+              <Select value={sortField} onValueChange={(value) => {
+                setSortField(value);
+                setSortDirection("asc");
+              }}>
+                <SelectTrigger className="w-full sm:w-48">
+                  <SelectValue placeholder="Sort by..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">No sorting</SelectItem>
+                  <SelectItem value="orderNumber">Order #</SelectItem>
+                  <SelectItem value="purchaseOrder">PO #</SelectItem>
+                  <SelectItem value="customerName">Customer</SelectItem>
+                  <SelectItem value="equipmentType">Equipment</SelectItem>
+                  <SelectItem value="rate">Rate</SelectItem>
+                  <SelectItem value="pickupDate">Pickup Date</SelectItem>
+                  <SelectItem value="deliveryDate">Delivery Date</SelectItem>
+                  <SelectItem value="status">Status</SelectItem>
+                </SelectContent>
+              </Select>
+              {sortField && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSortDirection(sortDirection === "asc" ? "desc" : "asc")}
+                  className="w-full sm:w-auto"
+                >
+                  {sortDirection === "asc" ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
+                  <span className="ml-2 hidden sm:inline">
+                    {sortDirection === "asc" ? "Ascending" : "Descending"}
+                  </span>
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -1083,32 +1163,80 @@ export default function OrderList() {
                       <thead className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
                         <tr>
                           <th className="w-12 px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider"></th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Order #
+                          <th 
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                            onClick={() => handleSort("orderNumber")}
+                          >
+                            <div className="flex items-center gap-2">
+                              Order #
+                              {getSortIcon("orderNumber")}
+                            </div>
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            PO #
+                          <th 
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                            onClick={() => handleSort("purchaseOrder")}
+                          >
+                            <div className="flex items-center gap-2">
+                              PO #
+                              {getSortIcon("purchaseOrder")}
+                            </div>
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Customer
+                          <th 
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                            onClick={() => handleSort("customerName")}
+                          >
+                            <div className="flex items-center gap-2">
+                              Customer
+                              {getSortIcon("customerName")}
+                            </div>
                           </th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                             Route
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Equipment
+                          <th 
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                            onClick={() => handleSort("equipmentType")}
+                          >
+                            <div className="flex items-center gap-2">
+                              Equipment
+                              {getSortIcon("equipmentType")}
+                            </div>
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Rate
+                          <th 
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                            onClick={() => handleSort("rate")}
+                          >
+                            <div className="flex items-center gap-2">
+                              Rate
+                              {getSortIcon("rate")}
+                            </div>
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Pickup
+                          <th 
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                            onClick={() => handleSort("pickupDate")}
+                          >
+                            <div className="flex items-center gap-2">
+                              Pickup
+                              {getSortIcon("pickupDate")}
+                            </div>
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Delivery
+                          <th 
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                            onClick={() => handleSort("deliveryDate")}
+                          >
+                            <div className="flex items-center gap-2">
+                              Delivery
+                              {getSortIcon("deliveryDate")}
+                            </div>
                           </th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                            Status
+                          <th 
+                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
+                            onClick={() => handleSort("status")}
+                          >
+                            <div className="flex items-center gap-2">
+                              Status
+                              {getSortIcon("status")}
+                            </div>
                           </th>
                           <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                             Actions
