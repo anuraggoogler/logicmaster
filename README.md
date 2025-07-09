@@ -1,237 +1,190 @@
-# EverFlown Logistics - Freight Brokerage Platform
+# Freight Logistics Management System
 
-A comprehensive, production-ready freight brokerage operations platform built with React, Express.js, and PostgreSQL.
+A comprehensive freight brokerage operations platform built with React, Express.js, and PostgreSQL. The application provides complete management capabilities for freight operations including lead management, customer relationships, carrier networks, order processing, dispatch operations, and financial tracking.
 
-## 🚀 Features
+## Features
 
-### Core Functionality
-- **Lead Management**: Capture and qualify potential customers with full CRUD operations
-- **Quote System**: Generate and manage freight quotes with currency support
+- **Lead Management**: Capture and qualify potential customers
 - **Customer Management**: Maintain customer relationships and contracts
 - **Carrier Network**: Manage carrier partnerships and qualifications
 - **Order Processing**: Handle freight orders from quote to delivery
 - **Dispatch Operations**: Assign loads to carriers and track progress
-- **Invoice Management**: Generate and track customer and carrier invoices with PDF download
+- **Invoice Management**: Generate and track customer and carrier invoices
 - **Follow-up System**: Task management for ongoing customer communication
+- **Role-Based Access Control**: Admin, Broker, and User roles with appropriate permissions
+- **Analytics Dashboard**: Real-time performance metrics and insights
 
-### Authentication & Authorization
-- Username/password authentication (default: admin/admin)
-- Role-based access control (Admin/Broker/User)
-- Session-based authentication with PostgreSQL storage
-- Password reset functionality
-
-### User Interface
-- **Responsive Design**: Optimized for MacBook Air, tablets, and mobile devices
-- **Dark/Light Mode**: Complete theme support with consistent styling
-- **Currency Configuration**: Support for 10+ international currencies
-- **Real-time Updates**: Live data refresh with toast notifications
-- **Navigation**: Intuitive sidebar and breadcrumb navigation
-
-## 🛠 Technology Stack
+## Technology Stack
 
 ### Frontend
-- **React 18** with TypeScript
-- **Vite** for development and building
-- **Tailwind CSS** with custom design system
-- **Shadcn/ui** components built on Radix UI
-- **TanStack Query** for server state management
-- **Wouter** for client-side routing
+- React 18 with TypeScript
+- Shadcn/ui components built on Radix UI primitives
+- Tailwind CSS with custom design system
+- TanStack Query for server state management
+- Wouter for client-side routing
+- Vite for development and production builds
 
 ### Backend
-- **Node.js** with Express.js framework
-- **TypeScript** with ES modules
-- **PostgreSQL** with Neon serverless connection
-- **Drizzle ORM** for type-safe database operations
-- **Passport.js** for authentication
-- **Session management** with connect-pg-simple
+- Node.js with Express.js framework
+- TypeScript with ES modules
+- RESTful API design with session-based authentication
+- Role-based access control middleware
 
-## 📦 Installation
+### Database
+- PostgreSQL with type-safe database operations
+- Drizzle ORM for schema management
+- Comprehensive schema covering all business entities
 
-1. **Clone the repository**
+## Prerequisites
+
+- Node.js 20 or higher
+- PostgreSQL 16 or higher
+- Docker (optional, for containerized deployment)
+
+## Installation
+
+### Development Setup
+
+1. Clone the repository:
    ```bash
    git clone <repository-url>
-   cd everflown-logistics
+   cd freight-logistics
    ```
 
-2. **Install dependencies**
+2. Install dependencies:
    ```bash
    npm install
    ```
 
-3. **Set up environment variables**
+3. Set up environment variables:
    ```bash
    cp .env.example .env
    ```
-   
-   Configure the following variables:
-   ```env
-   DATABASE_URL=your_postgresql_connection_string
-   SESSION_SECRET=your_secure_session_secret
-   ```
+   Edit `.env` with your database credentials and session secret.
 
-4. **Push database schema**
+4. Set up the database:
    ```bash
    npm run db:push
    ```
 
-5. **Start the development server**
+5. Start the development server:
    ```bash
    npm run dev
    ```
 
-## 🏗 Project Structure
+The application will be available at `http://localhost:5000`
 
-```
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── components/     # Reusable UI components
-│   │   ├── pages/          # Page components
-│   │   ├── hooks/          # Custom React hooks
-│   │   ├── lib/            # Utility functions
-│   │   └── App.tsx         # Main application component
-├── server/                 # Express backend
-│   ├── auth.ts            # Authentication middleware
-│   ├── db.ts              # Database connection
-│   ├── routes.ts          # API route handlers
-│   ├── storage.ts         # Data access layer
-│   └── index.ts           # Server entry point
-├── shared/                 # Shared types and schemas
-│   └── schema.ts          # Database schema and types
-└── package.json           # Dependencies and scripts
-```
+### Docker Deployment
 
-## 🔐 Default Credentials
+1. Build and run with Docker Compose:
+   ```bash
+   docker-compose up -d
+   ```
 
-**Admin Account:**
-- Username: `admin`
-- Password: `admin`
+2. The application will be available at `http://localhost:5000`
 
-## 📊 API Endpoints
+## Default User Accounts
+
+The system comes with a default admin account:
+- **Username**: admin
+- **Password**: admin
+
+You can create additional users through the User Management interface.
+
+## User Roles
+
+- **Admin**: Full system access including user management
+- **Broker**: Can create, update, and delete all business records
+- **User**: Read-only access to all data
+
+## API Endpoints
 
 ### Authentication
 - `POST /api/login` - User login
 - `POST /api/logout` - User logout
 - `GET /api/user` - Get current user
 
-### Leads
-- `GET /api/leads` - List all leads
-- `POST /api/leads` - Create new lead
-- `PUT /api/leads/:id` - Update lead
-- `DELETE /api/leads/:id` - Delete lead
+### Core Operations
+- `/api/leads` - Lead management
+- `/api/customers` - Customer management
+- `/api/carriers` - Carrier management
+- `/api/orders` - Order management
+- `/api/quotes` - Quote management
+- `/api/dispatches` - Dispatch management
+- `/api/invoices` - Invoice management
+- `/api/follow-ups` - Follow-up management
 
-### Quotes
-- `GET /api/quotes` - List all quotes
-- `POST /api/quotes` - Create new quote
-- `PUT /api/quotes/:id` - Update quote
-- `DELETE /api/quotes/:id` - Delete quote
+### System
+- `/api/users` - User management (Admin only)
+- `/api/dashboard/stats` - Dashboard analytics
+- `/api/settings` - Application settings
 
-### Invoices
-- `GET /api/invoices` - List all invoices
-- `GET /api/invoices/:id/pdf` - Download invoice PDF
-- `DELETE /api/invoices/:id` - Delete invoice
+## Database Schema
 
-### Settings
-- `GET /api/settings` - Get user settings
-- `POST /api/settings` - Update user settings
+The application uses a comprehensive database schema with the following main entities:
 
-### Users (Admin only)
-- `GET /api/users` - List all users
-- `POST /api/users` - Create new user
-- `PUT /api/users/:id` - Update user
-- `DELETE /api/users/:id` - Delete user
+- **Users**: System users with role-based access
+- **Leads**: Potential customer prospects
+- **Customers**: Active customer accounts
+- **Carriers**: Transportation providers
+- **Orders**: Freight shipment orders
+- **Order Stops**: Multiple pickup/delivery locations
+- **Dispatches**: Load assignments to carriers
+- **Quotes**: Price quotations for prospects
+- **Invoices**: Billing records
+- **Follow-ups**: Customer communication tasks
 
-## 🎨 Styling & Theming
+## Development
 
-The application uses Tailwind CSS with a custom design system supporting:
-- **Light/Dark mode** with automatic system detection
-- **Responsive breakpoints** for all screen sizes
-- **Custom color palette** optimized for accessibility
-- **Consistent spacing** and typography scales
-
-## 💱 Currency Support
-
-Supported currencies:
-- USD (US Dollar)
-- EUR (Euro)
-- GBP (British Pound)
-- CAD (Canadian Dollar)
-- AUD (Australian Dollar)
-- JPY (Japanese Yen)
-- CNY (Chinese Yuan)
-- INR (Indian Rupee)
-- MXN (Mexican Peso)
-- BRL (Brazilian Real)
-
-## 🔒 Security Features
-
-- **Password hashing** with scrypt algorithm
-- **Session-based authentication** with secure cookies
-- **Role-based access control** with middleware protection
-- **CORS protection** and request validation
-- **SQL injection prevention** through parameterized queries
-
-## 🚀 Deployment
-
-### Production Build
+### Running Tests
 ```bash
-npm run build
+npm test
 ```
 
+### Type Checking
+```bash
+npm run check
+```
+
+### Database Operations
+```bash
+# Push schema changes to database
+npm run db:push
+
+# Generate migration files
+npm run db:generate
+```
+
+## Production Deployment
+
 ### Environment Variables
-Ensure these variables are set in production:
-- `DATABASE_URL` - PostgreSQL connection string
-- `SESSION_SECRET` - Secure session encryption key
-- `NODE_ENV=production`
 
-### Replit Deployment
-This application is optimized for Replit deployment:
-1. Push your code to Replit
-2. Configure environment variables
-3. Use the "Deploy" button in Replit
+Set the following environment variables for production:
 
-## 📱 Mobile Responsiveness
+```env
+NODE_ENV=production
+DATABASE_URL=postgresql://username:password@localhost:5432/database_name
+SESSION_SECRET=your-very-secure-session-secret-key-here
+PORT=5000
+```
 
-The application is fully responsive and optimized for:
-- **Desktop**: 1920px+ monitors
-- **Laptop**: MacBook Air (1440x900)
-- **Tablet**: iPad and Android tablets
-- **Mobile**: iPhone and Android phones
+### Build and Start
 
-## 🧪 Testing
+```bash
+# Build the application
+npm run build
 
-### Manual Testing Checklist
-- [ ] User authentication (login/logout)
-- [ ] Lead creation and management
-- [ ] Quote generation and editing
-- [ ] Invoice PDF download
-- [ ] Dark/light mode toggle
-- [ ] Responsive design on all devices
-- [ ] Role-based access control
-- [ ] Currency conversion display
+# Start in production mode
+npm start
+```
 
-## 📝 Development Scripts
+## Contributing
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run db:push` - Push schema changes to database
-- `npm run db:studio` - Open database studio
+1. Follow the existing code style and patterns
+2. Ensure all tests pass before submitting changes
+3. Update documentation as needed
+4. Use TypeScript for all new code
 
-## 🤝 Contributing
+## License
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-## 🆘 Support
-
-For support and questions, please contact the development team or create an issue in the repository.
-
----
-
-**EverFlown Logistics** - Streamlining freight operations through advanced technology.
+MIT License - see LICENSE file for details
