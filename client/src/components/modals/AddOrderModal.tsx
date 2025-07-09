@@ -140,19 +140,19 @@ const StopCard = ({
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <CardContent className="space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <FormField
             control={control}
             name={`${fieldArrayName}.${index}.companyName`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                  <Building className="w-3 h-3" />
+                <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                  <Building className="w-4 h-4" />
                   Company Name *
                 </FormLabel>
                 <FormControl>
-                  <Input {...field} placeholder="Enter company name" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" />
+                  <Input {...field} placeholder="Enter company name" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -163,12 +163,12 @@ const StopCard = ({
             name={`${fieldArrayName}.${index}.contactPerson`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                  <Users className="w-3 h-3" />
+                <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                  <Users className="w-4 h-4" />
                   Contact Person
                 </FormLabel>
                 <FormControl>
-                  <Input {...field} placeholder="Enter contact name" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" />
+                  <Input {...field} placeholder="Enter contact name" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -176,18 +176,18 @@ const StopCard = ({
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <FormField
             control={control}
             name={`${fieldArrayName}.${index}.phone`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                  <Phone className="w-3 h-3" />
+                <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                  <Phone className="w-4 h-4" />
                   Phone
                 </FormLabel>
                 <FormControl>
-                  <Input {...field} placeholder="(555) 123-4567" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" />
+                  <Input {...field} placeholder="(555) 123-4567" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -198,12 +198,12 @@ const StopCard = ({
             name={`${fieldArrayName}.${index}.email`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                  <Mail className="w-3 h-3" />
+                <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                  <Mail className="w-4 h-4" />
                   Email
                 </FormLabel>
                 <FormControl>
-                  <Input {...field} type="email" placeholder="contact@company.com" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" />
+                  <Input {...field} type="email" placeholder="contact@company.com" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -216,19 +216,19 @@ const StopCard = ({
           name={`${fieldArrayName}.${index}.address`}
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                <MapPin className="w-3 h-3" />
+              <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                <MapPin className="w-4 h-4" />
                 Address *
               </FormLabel>
               <FormControl>
-                <Input {...field} placeholder="123 Main Street" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" />
+                <Input {...field} placeholder="123 Main Street" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
 
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
           <FormField
             control={control}
             name={`${fieldArrayName}.${index}.city`}
@@ -236,7 +236,7 @@ const StopCard = ({
               <FormItem>
                 <FormLabel className="text-sm font-medium">City *</FormLabel>
                 <FormControl>
-                  <Input {...field} placeholder="City" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" />
+                  <Input {...field} placeholder="City" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -253,7 +253,7 @@ const StopCard = ({
                     {...field} 
                     placeholder="CA" 
                     maxLength={2}
-                    className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
+                    className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11"
                     onChange={(e) => {
                       const value = e.target.value.toUpperCase().slice(0, 2);
                       field.onChange(value);
@@ -271,7 +271,23 @@ const StopCard = ({
               <FormItem>
                 <FormLabel className="text-sm font-medium">ZIP Code</FormLabel>
                 <FormControl>
-                  <Input {...field} placeholder="12345" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" />
+                  <Input {...field} placeholder="12345" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={control}
+            name={`${fieldArrayName}.${index}.scheduledDate`}
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center gap-1 text-sm font-medium">
+                  <Calendar className="w-4 h-4" />
+                  Scheduled Date
+                </FormLabel>
+                <FormControl>
+                  <Input {...field} type="date" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -279,30 +295,14 @@ const StopCard = ({
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <FormField
-            control={control}
-            name={`${fieldArrayName}.${index}.scheduledDate`}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                  <Calendar className="w-3 h-3" />
-                  Scheduled Date
-                </FormLabel>
-                <FormControl>
-                  <Input {...field} type="date" className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-5">
           <FormField
             control={control}
             name={`${fieldArrayName}.${index}.notes`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                  <FileText className="w-3 h-3" />
+                <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                  <FileText className="w-4 h-4" />
                   Notes
                 </FormLabel>
                 <FormControl>
@@ -586,8 +586,8 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl w-[95vw] h-[95vh] p-0 overflow-hidden">
-        <div className="flex flex-col h-full">
+      <DialogContent className="max-w-6xl w-[90vw] max-h-[90vh] p-0 overflow-hidden">
+        <div className="flex flex-col h-full max-h-[90vh]">
           {/* Header */}
           <div className="flex-shrink-0 px-6 py-4 border-b bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
             <DialogTitle className="flex items-center gap-2 text-xl font-semibold">
@@ -600,7 +600,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
 
           {/* Scrollable Content */}
           <div className="flex-1 overflow-y-auto">
-            <div className="px-6 py-4">
+            <div className="px-6 py-6">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 {/* Order Information */}
@@ -613,22 +613,22 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                       Order Information
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <CardContent className="space-y-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                       <FormField
                         control={form.control}
                         name="orderNumber"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                              <Clipboard className="w-3 h-3" />
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Clipboard className="w-4 h-4" />
                               Order Number *
                             </FormLabel>
                             <FormControl>
                               <Input 
                                 {...field} 
                                 readOnly 
-                                className="bg-gray-50 dark:bg-gray-900 font-mono text-sm border-2 border-gray-200 dark:border-gray-700" 
+                                className="bg-gray-50 dark:bg-gray-900 font-mono text-sm border-2 border-gray-200 dark:border-gray-700 h-11" 
                               />
                             </FormControl>
                             <FormMessage />
@@ -640,15 +640,15 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                         name="purchaseOrder"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                              <FileText className="w-3 h-3" />
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <FileText className="w-4 h-4" />
                               Purchase Order
                             </FormLabel>
                             <FormControl>
                               <Input 
                                 {...field} 
                                 placeholder="Enter PO number" 
-                                className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" 
+                                className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" 
                               />
                             </FormControl>
                             <FormMessage />
@@ -660,13 +660,13 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                         name="customerId"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                              <Users className="w-3 h-3" />
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Users className="w-4 h-4" />
                               Customer *
                             </FormLabel>
                             <Select onValueChange={(value) => field.onChange(parseInt(value))}>
                               <FormControl>
-                                <SelectTrigger className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors">
+                                <SelectTrigger className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11">
                                   <SelectValue placeholder="Select customer" />
                                 </SelectTrigger>
                               </FormControl>
@@ -684,19 +684,19 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
                       <FormField
                         control={form.control}
                         name="equipmentType"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                              <Truck className="w-3 h-3" />
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Truck className="w-4 h-4" />
                               Equipment Type *
                             </FormLabel>
                             <Select onValueChange={field.onChange}>
                               <FormControl>
-                                <SelectTrigger className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors">
+                                <SelectTrigger className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11">
                                   <SelectValue placeholder="Select equipment" />
                                 </SelectTrigger>
                               </FormControl>
@@ -717,8 +717,8 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                         name="weight"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                              <Weight className="w-3 h-3" />
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Weight className="w-4 h-4" />
                               Weight (lbs) *
                             </FormLabel>
                             <FormControl>
@@ -727,7 +727,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                                 placeholder="45000"
                                 {...field}
                                 onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                                className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
+                                className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11"
                               />
                             </FormControl>
                             <FormMessage />
@@ -739,8 +739,8 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                         name="rate"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                              <DollarSign className="w-3 h-3" />
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <DollarSign className="w-4 h-4" />
                               Rate ($) *
                             </FormLabel>
                             <FormControl>
@@ -750,7 +750,27 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                                 placeholder="2500.00"
                                 {...field}
                                 onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                                className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors"
+                                className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="commodity"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Package className="w-4 h-4" />
+                              Commodity *
+                            </FormLabel>
+                            <FormControl>
+                              <Input 
+                                {...field} 
+                                placeholder="General Freight" 
+                                className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11" 
                               />
                             </FormControl>
                             <FormMessage />
@@ -762,13 +782,13 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                         name="status"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                              <Badge className="w-3 h-3" />
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <Badge className="w-4 h-4" />
                               Status *
                             </FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
-                                <SelectTrigger className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors">
+                                <SelectTrigger className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors h-11">
                                   <SelectValue placeholder="Select status" />
                                 </SelectTrigger>
                               </FormControl>
@@ -788,40 +808,20 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="commodity"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                              <Package className="w-3 h-3" />
-                              Commodity *
-                            </FormLabel>
-                            <FormControl>
-                              <Input 
-                                {...field} 
-                                placeholder="General Freight" 
-                                className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors" 
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                    <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
                       <FormField
                         control={form.control}
                         name="specialInstructions"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-1 text-sm font-medium">
-                              <FileText className="w-3 h-3" />
+                            <FormLabel className="flex items-center gap-2 text-sm font-medium">
+                              <FileText className="w-4 h-4" />
                               Special Instructions
                             </FormLabel>
                             <FormControl>
                               <Textarea 
                                 {...field} 
-                                placeholder="Additional instructions..." 
+                                placeholder="Enter any special handling instructions, requirements, or notes..." 
                                 rows={3} 
                                 className="border-2 border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 transition-colors resize-none" 
                               />
@@ -871,7 +871,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                             Add Pickup
                           </Button>
                         </div>
-                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-6">
                           {pickupFields.map((field, index) => (
                             <StopCard
                               key={field.id}
@@ -900,7 +900,7 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                             Add Dropoff
                           </Button>
                         </div>
-                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-6">
                           {dropoffFields.map((field, index) => (
                             <StopCard
                               key={field.id}
@@ -923,13 +923,13 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
           </div>
 
           {/* Footer */}
-          <div className="flex-shrink-0 px-6 py-4 border-t bg-gray-50 dark:bg-gray-900/50">
-            <div className="flex flex-col sm:flex-row justify-end gap-2">
+          <div className="flex-shrink-0 px-6 py-5 border-t bg-gray-50 dark:bg-gray-900/50">
+            <div className="flex flex-col sm:flex-row justify-end gap-4">
               <Button 
                 type="button" 
                 variant="outline" 
                 onClick={() => onOpenChange(false)}
-                className="order-2 sm:order-1"
+                className="order-2 sm:order-1 h-11 px-6 font-medium"
               >
                 Cancel
               </Button>
@@ -937,12 +937,12 @@ export default function AddOrderModal({ open, onOpenChange }: AddOrderModalProps
                 type="submit" 
                 disabled={createOrderMutation.isPending}
                 onClick={form.handleSubmit(onSubmit)}
-                className="order-1 sm:order-2 bg-blue-600 hover:bg-blue-700 text-white"
+                className="order-1 sm:order-2 bg-blue-600 hover:bg-blue-700 text-white h-11 px-6 font-medium"
               >
                 {createOrderMutation.isPending ? (
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Creating...
+                    Creating Order...
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
