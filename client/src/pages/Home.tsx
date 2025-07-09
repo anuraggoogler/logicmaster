@@ -207,16 +207,47 @@ export default function Home() {
         {/* Page Content */}
         <main className="flex-1 overflow-auto">
           <Switch>
-            <Route path="/" component={AnalyticalDashboard} />
-            <Route path="/leads" component={LeadManagementTable} />
-            <Route path="/quotes" component={QuoteManagement} />
-            <Route path="/customers" component={CustomerList} />
-            <Route path="/carriers" component={CarrierList} />
-            <Route path="/orders" component={OrderList} />
-            <Route path="/dispatches" component={DispatchList} />
-            <Route path="/invoices" component={Invoices} />
-            <Route path="/followups" component={FollowUp} />
-            <Route path="/users" component={UserManagement} />
+            <Route path="/">
+              <AnalyticalDashboard />
+            </Route>
+            <Route path="/leads">
+              <LeadManagementTable />
+            </Route>
+            <Route path="/quotes">
+              <QuoteManagement />
+            </Route>
+            <Route path="/customers">
+              <CustomerList />
+            </Route>
+            <Route path="/carriers">
+              <CarrierList />
+            </Route>
+            <Route path="/orders">
+              <OrderList />
+            </Route>
+            <Route path="/dispatches">
+              <DispatchList />
+            </Route>
+            <Route path="/invoices">
+              <Invoices />
+            </Route>
+            <Route path="/followups">
+              <FollowUp />
+            </Route>
+            <Route path="/users">
+              <UserManagement />
+            </Route>
+            <Route>
+              <div className="p-6">
+                <div className="text-center text-gray-500 dark:text-gray-400">
+                  <h2 className="text-2xl font-bold mb-4">Page Not Found</h2>
+                  <p>The page you're looking for doesn't exist.</p>
+                  <p className="mt-2 text-sm">Current path: {location}</p>
+                  <p className="mt-2 text-sm">User permissions: {JSON.stringify(permissions)}</p>
+                  <p className="mt-2 text-sm">Available routes: {navItems.map(item => item.path).join(', ')}</p>
+                </div>
+              </div>
+            </Route>
           </Switch>
         </main>
       </div>
