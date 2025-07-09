@@ -50,7 +50,7 @@ function MobileRouteDetails({ orderId }: { orderId: number }) {
   const dropoffs = orderStops.filter((stop: any) => stop.stopType === 'dropoff');
 
   return (
-    <div className="mt-4 p-6 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+    <div className="mt-4 w-full max-w-none p-6 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 route-details-container">
       <div className="flex items-center gap-3 mb-6">
         <Route className="w-5 h-5 text-blue-600" />
         <h4 className="font-bold text-base text-gray-900 dark:text-white">Detailed Route Information</h4>
@@ -672,8 +672,10 @@ export default function OrderManagement() {
                                 {expandedOrderId === order.id ? <ChevronUp className="w-3 h-3 ml-1" /> : <ChevronDown className="w-3 h-3 ml-1" />}
                               </Button>
                             </CollapsibleTrigger>
-                            <CollapsibleContent>
-                              <MobileRouteDetails orderId={order.id} />
+                            <CollapsibleContent className="w-full">
+                              <div className="w-full overflow-visible">
+                                <MobileRouteDetails orderId={order.id} />
+                              </div>
                             </CollapsibleContent>
                           </Collapsible>
                           <Button

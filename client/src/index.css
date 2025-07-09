@@ -64,6 +64,28 @@
   animation: shimmer 2s infinite;
 }
 
+/* Collapsible content fixes */
+[data-state="open"] {
+  width: 100% !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+[data-state="open"] > div {
+  width: 100% !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+/* Route details container */
+.route-details-container {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
