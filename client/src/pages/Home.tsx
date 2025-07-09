@@ -50,7 +50,9 @@ export default function Home() {
     // { path: "/dispatches", icon: CheckSquare, label: "Dispatches" },
     { path: "/invoices", icon: DollarSign, label: "Invoices" },
     // { path: "/followups", icon: CheckSquare, label: "Follow-ups" },
-    ...(permissions.canManageUsers ? [{ path: "/users", icon: User, label: "User Management" }] : []),
+    ...(permissions.canManageUsers
+      ? [{ path: "/users", icon: User, label: "User Management" }]
+      : []),
   ];
 
   const isActive = (path: string) => {
@@ -243,8 +245,13 @@ export default function Home() {
                   <h2 className="text-2xl font-bold mb-4">Page Not Found</h2>
                   <p>The page you're looking for doesn't exist.</p>
                   <p className="mt-2 text-sm">Current path: {location}</p>
-                  <p className="mt-2 text-sm">User permissions: {JSON.stringify(permissions)}</p>
-                  <p className="mt-2 text-sm">Available routes: {navItems.map(item => item.path).join(', ')}</p>
+                  <p className="mt-2 text-sm">
+                    User permissions: {JSON.stringify(permissions)}
+                  </p>
+                  <p className="mt-2 text-sm">
+                    Available routes:{" "}
+                    {navItems.map((item) => item.path).join(", ")}
+                  </p>
                 </div>
               </div>
             </Route>

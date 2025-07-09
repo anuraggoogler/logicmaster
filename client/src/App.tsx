@@ -7,7 +7,7 @@ import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import AuthPage from "@/pages/auth-page";
-import UserManagement from "@/pages/UserManagement";
+import UserManagement from "@/components/UserManagement";
 import ProfilePage from "@/pages/ProfilePage";
 import LeadsPage from "@/pages/LeadsPage";
 import QuotesPage from "@/pages/QuotesPage";
@@ -58,7 +58,7 @@ function Router() {
           {/* <Route path="/dispatches" component={DispatchList} /> */}
           <Route path="/invoices" component={InvoicesPage} />
           {/* <Route path="/followups" component={FollowUp} /> */}
-          {/* <Route path="/users" component={UserManagement} /> */}
+          <Route path="/users" component={UserManagement} />
           {/* <Route path="/profile" component={ProfilePage} /> */}
           {/* <Route path="/settings" component={SettingsPage} /> */}
         </>
