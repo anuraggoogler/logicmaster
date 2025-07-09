@@ -163,6 +163,12 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 8, 2025: **INTERACTIVE ROUTE DISPLAY**: Added collapsible route details with timeline visualization showing pickup/dropoff sequence
 - July 8, 2025: **VISUAL ANIMATIONS**: Implemented floating card animations, shimmer effects, and status indicator animations for better user experience
 - July 8, 2025: **ACTION BUTTONS**: Added Track Progress button and reorganized action buttons in mobile cards for better functionality
+- July 9, 2025: **DELETE ORDER FIX**: Fixed delete order mutation to handle 204 response correctly without JSON parsing
+- July 9, 2025: **INLINE ROUTE EDITING**: Added comprehensive inline editing for pickup/dropoff stops with form validation and API integration
+- July 9, 2025: **EDIT STOP FUNCTIONALITY**: Implemented edit buttons for each stop with expandable form fields for all stop properties
+- July 9, 2025: **ROUTE EDITING TESTS**: Created comprehensive unit tests for route editing functionality with 10+ test scenarios
+- July 9, 2025: **DESKTOP-FIRST DESIGN**: Completed desktop-first collapsible route display with proper conditional rendering
+- July 9, 2025: **STOP UPDATE API**: Connected inline editing to existing PUT /api/order-stops/:id endpoint for real-time updates
 
 ## Changelog
 - June 16, 2025. Initial setup

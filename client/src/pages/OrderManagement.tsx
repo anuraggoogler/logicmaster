@@ -247,6 +247,9 @@ export default function OrderManagement() {
   const deleteOrderMutation = useMutation({
     mutationFn: async (id: number) => {
       const res = await apiRequest('DELETE', `/api/orders/${id}`);
+      if (res.status === 204) {
+        return { success: true };
+      }
       return res.json();
     },
     onSuccess: () => {

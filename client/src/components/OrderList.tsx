@@ -49,10 +49,74 @@ import { format } from "date-fns";
 
 // Component to display route details for mobile view
 function MobileRouteDetails({ orderId }: { orderId: number }) {
+  const [editingStopId, setEditingStopId] = useState<number | null>(null);
+  const [editStopForm, setEditStopForm] = useState({
+    companyName: '',
+    address: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    contactPerson: '',
+    contactPhone: '',
+    scheduledDate: '',
+    status: ''
+  });
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
   const { data: orderStops = [], isLoading } = useQuery({
     queryKey: [`/api/orders/${orderId}/stops`],
     enabled: !!orderId,
   });
+
+  const updateStopMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest('PUT', `/api/order-stops/${data.id}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/orders/${orderId}/stops`] });
+      setEditingStopId(null);
+      toast({ title: "Success", description: "Stop updated successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleEditStop = (stop: any) => {
+    setEditingStopId(stop.id);
+    setEditStopForm({
+      companyName: stop.companyName || '',
+      address: stop.address || '',
+      city: stop.city || '',
+      state: stop.state || '',
+      zipCode: stop.zipCode || '',
+      contactPerson: stop.contactPerson || '',
+      contactPhone: stop.contactPhone || '',
+      scheduledDate: stop.scheduledDate || '',
+      status: stop.status || ''
+    });
+  };
+
+  const handleUpdateStop = (stopId: number) => {
+    updateStopMutation.mutate({ id: stopId, ...editStopForm });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingStopId(null);
+    setEditStopForm({
+      companyName: '',
+      address: '',
+      city: '',
+      state: '',
+      zipCode: '',
+      contactPerson: '',
+      contactPhone: '',
+      scheduledDate: '',
+      status: ''
+    });
+  };
 
   if (isLoading) {
     return (
@@ -109,40 +173,138 @@ function MobileRouteDetails({ orderId }: { orderId: number }) {
                     </span>
                   </div>
                   <div className="flex-1 overflow-hidden">
-                    <div className="flex items-start justify-between mb-3 gap-3">
-                      <div className="flex-1 min-w-0">
-                        <h5 className="font-medium text-base text-gray-900 dark:text-white leading-tight">
-                          {stop.companyName}
-                        </h5>
+                    {editingStopId === stop.id ? (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <Input
+                            placeholder="Company Name"
+                            value={editStopForm.companyName}
+                            onChange={(e) => setEditStopForm({...editStopForm, companyName: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Select value={editStopForm.status} onValueChange={(value) => setEditStopForm({...editStopForm, status: value})}>
+                            <SelectTrigger className="text-sm">
+                              <SelectValue placeholder="Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="completed">Completed</SelectItem>
+                              <SelectItem value="failed">Failed</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Input
+                          placeholder="Address"
+                          value={editStopForm.address}
+                          onChange={(e) => setEditStopForm({...editStopForm, address: e.target.value})}
+                          className="text-sm"
+                        />
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          <Input
+                            placeholder="City"
+                            value={editStopForm.city}
+                            onChange={(e) => setEditStopForm({...editStopForm, city: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Input
+                            placeholder="State"
+                            value={editStopForm.state}
+                            onChange={(e) => setEditStopForm({...editStopForm, state: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Input
+                            placeholder="Zip Code"
+                            value={editStopForm.zipCode}
+                            onChange={(e) => setEditStopForm({...editStopForm, zipCode: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Input
+                            type="date"
+                            value={editStopForm.scheduledDate}
+                            onChange={(e) => setEditStopForm({...editStopForm, scheduledDate: e.target.value})}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <Input
+                            placeholder="Contact Person"
+                            value={editStopForm.contactPerson}
+                            onChange={(e) => setEditStopForm({...editStopForm, contactPerson: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Input
+                            placeholder="Contact Phone"
+                            value={editStopForm.contactPhone}
+                            onChange={(e) => setEditStopForm({...editStopForm, contactPhone: e.target.value})}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => handleUpdateStop(stop.id)}
+                            disabled={updateStopMutation.isPending}
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            Save
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={handleCancelEdit}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
                       </div>
-                      <Badge
-                        variant="outline"
-                        className={`text-xs flex-shrink-0 ${
-                          stop.status === "completed"
-                            ? "bg-green-50 text-green-700 border-green-300"
-                            : stop.status === "pending"
-                              ? "bg-yellow-50 text-yellow-700 border-yellow-300"
-                              : "bg-red-50 text-red-700 border-red-300"
-                        }`}
-                      >
-                        {stop.status}
-                      </Badge>
-                    </div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400 mb-3 flex items-start gap-2">
-                      <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                      <span className="leading-relaxed">
-                        {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
-                      </span>
-                    </div>
-                    <div className="text-sm text-gray-500 dark:text-gray-500 flex flex-wrap items-center gap-4">
-                      <span className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 flex-shrink-0" />
-                        {format(new Date(stop.scheduledDate), "MMM dd, yyyy")}
-                      </span>
-                      {stop.contactPerson && (
-                        <span className="flex-shrink-0">Contact: {stop.contactPerson}</span>
-                      )}
-                    </div>
+                    ) : (
+                      <>
+                        <div className="flex items-start justify-between mb-3 gap-3">
+                          <div className="flex-1 min-w-0">
+                            <h5 className="font-medium text-base text-gray-900 dark:text-white leading-tight">
+                              {stop.companyName}
+                            </h5>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge
+                              variant="outline"
+                              className={`text-xs flex-shrink-0 ${
+                                stop.status === "completed"
+                                  ? "bg-green-50 text-green-700 border-green-300"
+                                  : stop.status === "pending"
+                                    ? "bg-yellow-50 text-yellow-700 border-yellow-300"
+                                    : "bg-red-50 text-red-700 border-red-300"
+                              }`}
+                            >
+                              {stop.status}
+                            </Badge>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleEditStop(stop)}
+                              className="h-6 w-6 p-0 hover:bg-green-100 dark:hover:bg-green-900/20"
+                            >
+                              <Edit className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="text-sm text-gray-600 dark:text-gray-400 mb-3 flex items-start gap-2">
+                          <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                          <span className="leading-relaxed">
+                            {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+                          </span>
+                        </div>
+                        <div className="text-sm text-gray-500 dark:text-gray-500 flex flex-wrap items-center gap-4">
+                          <span className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4 flex-shrink-0" />
+                            {format(new Date(stop.scheduledDate), "MMM dd, yyyy")}
+                          </span>
+                          {stop.contactPerson && (
+                            <span className="flex-shrink-0">Contact: {stop.contactPerson}</span>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
                 {index < pickups.length - 1 && (
@@ -181,40 +343,138 @@ function MobileRouteDetails({ orderId }: { orderId: number }) {
                     </span>
                   </div>
                   <div className="flex-1 overflow-hidden">
-                    <div className="flex items-start justify-between mb-3 gap-3">
-                      <div className="flex-1 min-w-0">
-                        <h5 className="font-medium text-base text-gray-900 dark:text-white leading-tight">
-                          {stop.companyName}
-                        </h5>
+                    {editingStopId === stop.id ? (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <Input
+                            placeholder="Company Name"
+                            value={editStopForm.companyName}
+                            onChange={(e) => setEditStopForm({...editStopForm, companyName: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Select value={editStopForm.status} onValueChange={(value) => setEditStopForm({...editStopForm, status: value})}>
+                            <SelectTrigger className="text-sm">
+                              <SelectValue placeholder="Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="completed">Completed</SelectItem>
+                              <SelectItem value="failed">Failed</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <Input
+                          placeholder="Address"
+                          value={editStopForm.address}
+                          onChange={(e) => setEditStopForm({...editStopForm, address: e.target.value})}
+                          className="text-sm"
+                        />
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          <Input
+                            placeholder="City"
+                            value={editStopForm.city}
+                            onChange={(e) => setEditStopForm({...editStopForm, city: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Input
+                            placeholder="State"
+                            value={editStopForm.state}
+                            onChange={(e) => setEditStopForm({...editStopForm, state: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Input
+                            placeholder="Zip Code"
+                            value={editStopForm.zipCode}
+                            onChange={(e) => setEditStopForm({...editStopForm, zipCode: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Input
+                            type="date"
+                            value={editStopForm.scheduledDate}
+                            onChange={(e) => setEditStopForm({...editStopForm, scheduledDate: e.target.value})}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <Input
+                            placeholder="Contact Person"
+                            value={editStopForm.contactPerson}
+                            onChange={(e) => setEditStopForm({...editStopForm, contactPerson: e.target.value})}
+                            className="text-sm"
+                          />
+                          <Input
+                            placeholder="Contact Phone"
+                            value={editStopForm.contactPhone}
+                            onChange={(e) => setEditStopForm({...editStopForm, contactPhone: e.target.value})}
+                            className="text-sm"
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => handleUpdateStop(stop.id)}
+                            disabled={updateStopMutation.isPending}
+                            className="bg-red-600 hover:bg-red-700"
+                          >
+                            Save
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={handleCancelEdit}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
                       </div>
-                      <Badge
-                        variant="outline"
-                        className={`text-xs flex-shrink-0 ${
-                          stop.status === "completed"
-                            ? "bg-green-50 text-green-700 border-green-300"
-                            : stop.status === "pending"
-                              ? "bg-yellow-50 text-yellow-700 border-yellow-300"
-                              : "bg-red-50 text-red-700 border-red-300"
-                        }`}
-                      >
-                        {stop.status}
-                      </Badge>
-                    </div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400 mb-3 flex items-start gap-2">
-                      <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                      <span className="leading-relaxed">
-                        {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
-                      </span>
-                    </div>
-                    <div className="text-sm text-gray-500 dark:text-gray-500 flex flex-wrap items-center gap-4">
-                      <span className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 flex-shrink-0" />
-                        {format(new Date(stop.scheduledDate), "MMM dd, yyyy")}
-                      </span>
-                      {stop.contactPerson && (
-                        <span className="flex-shrink-0">Contact: {stop.contactPerson}</span>
-                      )}
-                    </div>
+                    ) : (
+                      <>
+                        <div className="flex items-start justify-between mb-3 gap-3">
+                          <div className="flex-1 min-w-0">
+                            <h5 className="font-medium text-base text-gray-900 dark:text-white leading-tight">
+                              {stop.companyName}
+                            </h5>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge
+                              variant="outline"
+                              className={`text-xs flex-shrink-0 ${
+                                stop.status === "completed"
+                                  ? "bg-green-50 text-green-700 border-green-300"
+                                  : stop.status === "pending"
+                                    ? "bg-yellow-50 text-yellow-700 border-yellow-300"
+                                    : "bg-red-50 text-red-700 border-red-300"
+                              }`}
+                            >
+                              {stop.status}
+                            </Badge>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleEditStop(stop)}
+                              className="h-6 w-6 p-0 hover:bg-red-100 dark:hover:bg-red-900/20"
+                            >
+                              <Edit className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="text-sm text-gray-600 dark:text-gray-400 mb-3 flex items-start gap-2">
+                          <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                          <span className="leading-relaxed">
+                            {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+                          </span>
+                        </div>
+                        <div className="text-sm text-gray-500 dark:text-gray-500 flex flex-wrap items-center gap-4">
+                          <span className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4 flex-shrink-0" />
+                            {format(new Date(stop.scheduledDate), "MMM dd, yyyy")}
+                          </span>
+                          {stop.contactPerson && (
+                            <span className="flex-shrink-0">Contact: {stop.contactPerson}</span>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
                 {index < dropoffs.length - 1 && (
@@ -288,6 +548,9 @@ export default function OrderList() {
   const deleteOrderMutation = useMutation({
     mutationFn: async (id: number) => {
       const res = await apiRequest("DELETE", `/api/orders/${id}`);
+      if (res.status === 204) {
+        return { success: true };
+      }
       return res.json();
     },
     onSuccess: () => {
