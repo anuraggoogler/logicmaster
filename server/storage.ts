@@ -37,6 +37,7 @@ import { db } from "./db";
 import { eq, desc, count, sql, and, or, like, ilike } from "drizzle-orm";
 import connectPg from "connect-pg-simple";
 import session from "express-session";
+import createMemoryStore from "memorystore";
 
 export interface IStorage {
   // User operations (username/password auth)
@@ -135,11 +136,10 @@ export class DatabaseStorage implements IStorage {
   sessionStore: any;
 
   constructor() {
-    const PostgresSessionStore = connectPg(session);
-    this.sessionStore = new PostgresSessionStore({
-      conString: process.env.DATABASE_URL,
-      createTableIfMissing: false, // Don't try to create tables/indexes
-      errorLog: () => {}, // Suppress harmless "relation already exists" warnings
+    // Use memory store for sessions to avoid database connection issues
+    const MemoryStore = createMemoryStore(session);
+    this.sessionStore = new MemoryStore({
+      checkPeriod: 86400000, // Prune expired entries every 24h
     });
   }
 
