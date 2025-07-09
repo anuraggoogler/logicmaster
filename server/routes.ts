@@ -45,7 +45,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/leads", isAuthenticated, async (req, res) => {
+  app.post("/api/leads", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const leadData = insertLeadSchema.parse(req.body);
       console.log(`[AUDIT] User ${(req as any).user?.username} creating lead: ${leadData.companyName}`);
@@ -71,7 +71,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/leads/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/leads/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const leadData = insertLeadSchema.partial().parse(req.body);
@@ -83,7 +83,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/leads/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/leads/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       await storage.deleteLead(id);
@@ -105,7 +105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/customers", isAuthenticated, async (req, res) => {
+  app.post("/api/customers", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const customerData = insertCustomerSchema.parse(req.body);
       const customer = await storage.createCustomer(customerData);
@@ -130,7 +130,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/customers/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/customers/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const customerData = insertCustomerSchema.partial().parse(req.body);
@@ -142,7 +142,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/customers/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/customers/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       await storage.deleteCustomer(id);
@@ -164,7 +164,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/carriers", isAuthenticated, async (req, res) => {
+  app.post("/api/carriers", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const carrierData = insertCarrierSchema.parse(req.body);
       const carrier = await storage.createCarrier(carrierData);
@@ -189,7 +189,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/carriers/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/carriers/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const carrierData = insertCarrierSchema.partial().parse(req.body);
@@ -201,7 +201,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/carriers/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/carriers/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       console.log(`[AUDIT] User ${(req as any).user?.username} deleting carrier ${id}`);
@@ -224,7 +224,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/orders", isAuthenticated, async (req, res) => {
+  app.post("/api/orders", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       // Pre-process the request data
       const rawData = req.body;
@@ -309,7 +309,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/orders/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/orders/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       
@@ -340,7 +340,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/orders/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/orders/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       await storage.deleteOrder(id);
@@ -363,7 +363,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/orders/:orderId/stops", isAuthenticated, async (req, res) => {
+  app.post("/api/orders/:orderId/stops", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const orderId = parseInt(req.params.orderId);
       console.log(`Creating order stop for order ${orderId}:`, req.body);
@@ -395,7 +395,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/order-stops/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/order-stops/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const orderStopData = insertOrderStopSchema.partial().parse(req.body);
@@ -407,7 +407,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/order-stops/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/order-stops/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       await storage.deleteOrderStop(id);
@@ -418,7 +418,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/order-stops/:id/status", isAuthenticated, async (req, res) => {
+  app.put("/api/order-stops/:id/status", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const { status, actualDate } = req.body;
@@ -471,7 +471,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/dispatches", isAuthenticated, async (req, res) => {
+  app.post("/api/dispatches", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const dispatchData = insertDispatchSchema.parse(req.body);
       
@@ -499,7 +499,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/dispatches/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/dispatches/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const dispatchData = insertDispatchSchema.partial().parse(req.body);
@@ -551,7 +551,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/quotes", isAuthenticated, async (req, res) => {
+  app.post("/api/quotes", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       // Pre-process the request data
       const rawData = req.body;
@@ -601,7 +601,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/quotes/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/quotes/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const quoteData = insertQuoteSchema.partial().parse(req.body);
@@ -625,7 +625,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/quotes/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/quotes/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       console.log(`[AUDIT] User ${(req as any).user?.username} deleting quote ${id}`);
@@ -648,7 +648,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/invoices", isAuthenticated, async (req, res) => {
+  app.post("/api/invoices", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const invoiceData = insertInvoiceSchema.parse(req.body);
       
@@ -690,7 +690,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/invoices/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/invoices/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const invoiceData = insertInvoiceSchema.partial().parse(req.body);
@@ -702,7 +702,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/invoices/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/invoices/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       console.log(`[AUDIT] User ${(req as any).user?.username} deleting invoice ${id}`);
@@ -923,7 +923,7 @@ Generated on: ${new Date().toLocaleString()}
     }
   });
 
-  app.post("/api/followups", isAuthenticated, async (req, res) => {
+  app.post("/api/followups", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const followUpData = insertFollowUpSchema.parse(req.body);
       
@@ -973,7 +973,7 @@ Generated on: ${new Date().toLocaleString()}
     }
   });
 
-  app.put("/api/followups/:id", isAuthenticated, async (req, res) => {
+  app.put("/api/followups/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const followUpData = insertFollowUpSchema.partial().parse(req.body);
@@ -1009,7 +1009,7 @@ Generated on: ${new Date().toLocaleString()}
     }
   });
 
-  app.post("/api/notifications", isAuthenticated, async (req, res) => {
+  app.post("/api/notifications", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const notificationData = insertNotificationSchema.parse(req.body);
       const notification = await storage.createNotification(notificationData);
@@ -1042,7 +1042,7 @@ Generated on: ${new Date().toLocaleString()}
     }
   });
 
-  app.delete("/api/notifications/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/notifications/:id", isAuthenticated, requireRole("broker"), async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       await storage.deleteNotification(id);

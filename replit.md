@@ -174,6 +174,10 @@ EverFlown Logistics is a comprehensive freight brokerage operations platform bui
 - July 9, 2025: **DASHBOARD INSIGHTS**: Integrated urgent orders, high-value tracking, customer overview, and lead pipeline visualization
 - July 9, 2025: **MODERN UI**: Redesigned dashboard with gradient cards, progress bars, and interactive analytics tabs
 - July 9, 2025: **QUICK ACTIONS**: Added centralized quick actions panel with direct navigation to key features
+- July 9, 2025: **ROLE-BASED ACCESS CONTROL**: Implemented comprehensive backend API role restrictions - users with "user" role now have view-only access
+- July 9, 2025: **SECURITY ENHANCEMENT**: Added requireRole("broker") middleware to all write operations (POST, PUT, DELETE) across all endpoints
+- July 9, 2025: **USER MANAGEMENT FIXES**: Fixed user creation ID generation issues and added comprehensive unit tests for user operations
+- July 9, 2025: **VIEW-ONLY ENFORCEMENT**: Users with "user" role can only read data, cannot create, update, or delete any records throughout the platform
 
 ## Changelog
 - June 16, 2025. Initial setup
