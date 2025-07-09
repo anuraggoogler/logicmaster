@@ -106,20 +106,22 @@ function MobileRouteDetails({ orderId }: { orderId: number }) {
             </div>
             {pickups.map((stop: any, index: number) => (
               <div key={stop.id} className="relative">
-                <div className="flex items-start gap-4 p-4 bg-white dark:bg-gray-800 rounded-lg border border-green-200 dark:border-green-700/50 hover:shadow-md transition-shadow">
+                <div className="flex items-start gap-4 p-5 bg-white dark:bg-gray-800 rounded-lg border border-green-200 dark:border-green-700/50 hover:shadow-md transition-shadow">
                   <div className="flex-shrink-0 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
                     <span className="text-sm font-bold text-white">
                       {index + 1}
                     </span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-medium text-base text-gray-900 dark:text-white truncate">
-                        {stop.companyName}
-                      </span>
+                  <div className="flex-1 overflow-hidden">
+                    <div className="flex items-start justify-between mb-3 gap-3">
+                      <div className="flex-1 min-w-0">
+                        <h5 className="font-medium text-base text-gray-900 dark:text-white leading-tight">
+                          {stop.companyName}
+                        </h5>
+                      </div>
                       <Badge
                         variant="outline"
-                        className={`text-xs ${
+                        className={`text-xs flex-shrink-0 ${
                           stop.status === "completed"
                             ? "bg-green-50 text-green-700 border-green-300"
                             : stop.status === "pending"
@@ -130,17 +132,19 @@ function MobileRouteDetails({ orderId }: { orderId: number }) {
                         {stop.status}
                       </Badge>
                     </div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                      <MapPin className="w-4 h-4 inline mr-2" />
-                      {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+                    <div className="text-sm text-gray-600 dark:text-gray-400 mb-3 flex items-start gap-2">
+                      <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                      <span className="leading-relaxed">
+                        {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+                      </span>
                     </div>
-                    <div className="text-sm text-gray-500 dark:text-gray-500 flex items-center gap-4">
-                      <span>
-                        <Calendar className="w-4 h-4 inline mr-2" />
+                    <div className="text-sm text-gray-500 dark:text-gray-500 flex flex-wrap items-center gap-4">
+                      <span className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4 flex-shrink-0" />
                         {format(new Date(stop.scheduledDate), "MMM dd, yyyy")}
                       </span>
                       {stop.contactPerson && (
-                        <span>Contact: {stop.contactPerson}</span>
+                        <span className="flex-shrink-0">Contact: {stop.contactPerson}</span>
                       )}
                     </div>
                   </div>
@@ -174,20 +178,22 @@ function MobileRouteDetails({ orderId }: { orderId: number }) {
             </div>
             {dropoffs.map((stop: any, index: number) => (
               <div key={stop.id} className="relative">
-                <div className="flex items-start gap-4 p-4 bg-white dark:bg-gray-800 rounded-lg border border-red-200 dark:border-red-700/50 hover:shadow-md transition-shadow">
+                <div className="flex items-start gap-4 p-5 bg-white dark:bg-gray-800 rounded-lg border border-red-200 dark:border-red-700/50 hover:shadow-md transition-shadow">
                   <div className="flex-shrink-0 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
                     <span className="text-sm font-bold text-white">
                       {index + 1}
                     </span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-medium text-base text-gray-900 dark:text-white truncate">
-                        {stop.companyName}
-                      </span>
+                  <div className="flex-1 overflow-hidden">
+                    <div className="flex items-start justify-between mb-3 gap-3">
+                      <div className="flex-1 min-w-0">
+                        <h5 className="font-medium text-base text-gray-900 dark:text-white leading-tight">
+                          {stop.companyName}
+                        </h5>
+                      </div>
                       <Badge
                         variant="outline"
-                        className={`text-xs ${
+                        className={`text-xs flex-shrink-0 ${
                           stop.status === "completed"
                             ? "bg-green-50 text-green-700 border-green-300"
                             : stop.status === "pending"
@@ -198,17 +204,19 @@ function MobileRouteDetails({ orderId }: { orderId: number }) {
                         {stop.status}
                       </Badge>
                     </div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                      <MapPin className="w-4 h-4 inline mr-2" />
-                      {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+                    <div className="text-sm text-gray-600 dark:text-gray-400 mb-3 flex items-start gap-2">
+                      <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                      <span className="leading-relaxed">
+                        {stop.address}, {stop.city}, {stop.state} {stop.zipCode}
+                      </span>
                     </div>
-                    <div className="text-sm text-gray-500 dark:text-gray-500 flex items-center gap-4">
-                      <span>
-                        <Calendar className="w-4 h-4 inline mr-2" />
+                    <div className="text-sm text-gray-500 dark:text-gray-500 flex flex-wrap items-center gap-4">
+                      <span className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4 flex-shrink-0" />
                         {format(new Date(stop.scheduledDate), "MMM dd, yyyy")}
                       </span>
                       {stop.contactPerson && (
-                        <span>Contact: {stop.contactPerson}</span>
+                        <span className="flex-shrink-0">Contact: {stop.contactPerson}</span>
                       )}
                     </div>
                   </div>
